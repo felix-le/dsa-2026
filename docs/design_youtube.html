@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>SD Bài 15 — Design YouTube (Full)</title>
+<style>
+:root{--fs:21px;--bg:#000;--ink:#f3ecdc;--muted:#b8ae97;--amber:#f0b84a;--blue:#7cc4ff;--green:#8fe3a8;--red:#ff9a8a;--card:#14120d;--line:#3a3425}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:var(--fs);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 90px}
+header.bar{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);border-bottom:1px solid var(--line)}
+.bar-in{max-width:880px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar .t{font-size:.82em;color:var(--amber);font-weight:bold;margin-right:auto}
+button{font-family:inherit;font-size:.8em;min-height:40px;min-width:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:#1c1912;color:var(--ink);cursor:pointer}
+button:active{background:#2a2517}
+nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
+nav.toc a{color:var(--blue);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.82em;min-height:40px;display:inline-flex;align-items:center}
+h1{font-size:1.9em;line-height:1.2;margin:26px 0 8px}
+h2{font-size:1.45em;color:var(--amber);margin:52px 0 14px;border-top:2px solid var(--line);padding-top:30px}
+h3{font-size:1.12em;color:var(--blue);margin:30px 0 8px}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:1.3em}
+li{margin:7px 0}
+b,strong{color:#fff}
+.kw{color:var(--amber);font-weight:bold}
+.num{color:var(--green);font-weight:bold;white-space:nowrap}
+.sub{color:var(--muted);font-size:.92em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:18px 0}
+.key{border-color:var(--amber)}
+.warn{border-color:#6b3a2e}
+pre{background:#0d0f14;border:1px solid #26303f;border-radius:12px;padding:16px 18px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78em;line-height:1.6;color:#cfe6ff}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;color:var(--blue)}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:18px 0}
+.node{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;text-align:center}
+.node b{color:var(--amber)}
+.node .d{display:block;color:var(--muted);font-size:.85em}
+.arrow{text-align:center;color:var(--amber);font-size:1.1em;line-height:1.5}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat .v{font-size:1.35em;color:var(--green);font-weight:bold}
+.stat .l{color:var(--muted);font-size:.8em}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{color:var(--amber);background:#171410}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 20px;margin:12px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:bold}
+input[type=range]{width:100%;height:40px;accent-color:var(--amber)}
+.calc label{display:block;margin:14px 0 2px;font-size:.92em}
+.calc .out{font-size:1.05em}
+.top{display:inline-block;margin-top:18px;color:var(--blue);font-size:.85em;padding:10px 4px}
+.script{font-style:italic}
+@media print{header.bar{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<span class="t">SD Bài 15 · Design YouTube</span>
+<button id="smaller" aria-label="Chữ nhỏ hơn">A−</button>
+<button id="bigger" aria-label="Chữ lớn hơn">A+</button>
+<button id="copyMd">Copy Markdown</button>
+<button id="dlHtml">Tải file HTML</button>
+</div></header>
+<div class="wrap">
+
+<h1>Design YouTube</h1>
+<p class="sub">System Design · Bài 15 · Bản full 4 bước — tiếng Việt kèm <span class="kw">English keywords</span>.</p>
+<p>Quy trình 4 bước của Bài 12 — <span class="kw">The Design Process</span>:</p>
+<ol>
+<li><b>Clarify requirements</b> (làm rõ yêu cầu)</li>
+<li><b>Estimate scale + API</b> (ước lượng quy mô + API)</li>
+<li><b>High-level design</b> (thiết kế tổng thể)</li>
+<li><b>Deep dive &amp; trade-offs</b> (đào sâu + đánh đổi)</li>
+</ol>
+<nav class="toc">
+<a href="#b1">1 · Clarify</a><a href="#b2">2 · Estimate + API</a><a href="#b3">3 · High-level</a><a href="#b4">4 · Deep dive</a><a href="#kw">Keywords</a><a href="#check">Tự kiểm tra</a>
+</nav>
+
+<div class="card key">
+<p style="margin:0"><b>Ý tưởng trung tâm của cả bài:</b> hệ thống <span class="kw">extremely read-heavy</span> — đọc:ghi ≈ <span class="num">250:1</span>. Nên ta dám tốn nhiều công sức <b>một lần duy nhất lúc upload</b> (<span class="kw">transcoding</span> mọi <span class="kw">resolution</span>, đẩy lên <span class="kw">CDN</span>) để mọi lần xem đều nhanh và rẻ.</p>
+</div>
+
+<h2 id="b1">Bước 1 — Clarify requirements <span class="sub">(làm rõ yêu cầu)</span></h2>
+
+<h3>Tính năng lõi — Core features</h3>
+<p>Giữ đúng 3 tính năng:</p>
+<ul>
+<li><b>upload a video</b> (tải video lên)</li>
+<li><b>watch a video</b> (xem video, <span class="kw">streaming</span>)</li>
+<li><b>search for videos</b> (tìm video theo tiêu đề)</li>
+</ul>
+<p>Ngoài phạm vi (<span class="kw">out of scope</span>): <b>like / dislike</b>, <b>comments</b> (bình luận), <b>subscriptions</b> (đăng ký kênh), <b>recommendations</b> (gợi ý video trang chủ).</p>
+<p>Lý do: phỏng vấn chỉ khoảng 45 phút. Phần khó nhất là upload, xử lý video và streaming ở quy mô lớn. Riêng recommendations đã đủ hết giờ.</p>
+
+<h3>Quy mô — Scale</h3>
+<div class="stat">
+<div class="s"><div class="v">100 triệu</div><div class="l">DAU (Daily Active Users)</div></div>
+<div class="s"><div class="v">5 video</div><div class="l">mỗi người xem / ngày</div></div>
+<div class="s"><div class="v">500 triệu</div><div class="l">views / ngày</div></div>
+<div class="s"><div class="v">2 triệu</div><div class="l">uploads / ngày</div></div>
+</div>
+
+<h3>Đọc so với ghi — Read vs write</h3>
+<p>Hệ thống <span class="kw">extremely read-heavy</span> (đọc nhiều hơn ghi cực kỳ nhiều): views <span class="num">500 triệu/ngày</span>, uploads <span class="num">2 triệu/ngày</span>, <span class="kw">ratio</span> (tỉ lệ) đọc:ghi ≈ <span class="num">250:1</span>.</p>
+<p>Một video tải lên được xem hàng trăm lần. Nên ta dám tốn nhiều công sức <b>một lần duy nhất lúc upload</b>, để mọi lần xem đều nhanh và rẻ. Ý này chi phối toàn bộ thiết kế.</p>
+
+<h3>Nội dung video — Video content</h3>
+<ul>
+<li>Video trung bình dài <b>10 phút</b>.</li>
+<li>Người dùng tải lên từ điện thoại/máy tính, nhiều định dạng và chất lượng khác nhau.</li>
+<li>Người xem dùng điện thoại, TV, web, mạng nhanh chậm khác nhau.</li>
+</ul>
+<p>Hệ thống phải chuyển mỗi video thành nhiều <span class="kw">resolutions</span> (độ phân giải): 360p, 720p, 1080p, 4K. Việc chuyển đổi này gọi là <span class="kw">transcoding</span>. Nó chậm và tốn tài nguyên, nên không được bắt người tải lên chờ.</p>
+<a class="top" href="#">↑ Về đầu trang</a>
+
+<h2 id="b2">Bước 2 — Estimate scale + API <span class="sub">(ước lượng quy mô + API)</span></h2>
+<p class="sub">Số đã chốt ở Bước 1: DAU 100 triệu · Views 500 triệu/ngày · Uploads 2 triệu/ngày · Ratio đọc:ghi ≈ 250:1. Mẹo tính nhanh: 1 ngày = 86.400 giây ≈ <b>100.000 giây</b>.</p>
+
+<h3>View QPS <span class="sub">(số lượt xem mỗi giây)</span></h3>
+<ul>
+<li>Công thức: views mỗi ngày ÷ số giây mỗi ngày</li>
+<li><b>Average</b> (trung bình): 500 triệu ÷ 100.000 = <span class="num">5.000 views/giây</span></li>
+<li><b>Peak</b> (cao điểm, khoảng gấp 2): 5.000 × 2 = <span class="num">10.000 views/giây</span></li>
+</ul>
+
+<h3>Upload QPS <span class="sub">(số lượt tải lên mỗi giây)</span></h3>
+<ul>
+<li><b>Average</b>: 2 triệu ÷ 100.000 = <span class="num">20 uploads/giây</span></li>
+<li><b>Peak</b>: 20 × 2 = <span class="num">40 uploads/giây</span></li>
+</ul>
+<p>Upload ít hơn xem rất nhiều. Nhưng mỗi upload là một file video lớn, nên upload vẫn nặng theo cách khác.</p>
+
+<h3>Storage <span class="sub">(dung lượng lưu trữ)</span></h3>
+<ul>
+<li>Video trung bình dài <b>10 phút</b>. Sau <span class="kw">transcoding</span>, một video có nhiều <span class="kw">resolutions</span>: 360p, 720p, 1080p, 4K.</li>
+<li>Cộng tất cả các bản: ước lượng khoảng <b>50 MB/video</b>.</li>
+<li>Storage mỗi ngày: 2 triệu × 50 MB = <span class="num">100 TB/ngày</span></li>
+<li>Storage mỗi năm: 100 TB × 365 ≈ <span class="num">36,5 PB/năm</span></li>
+</ul>
+<p>Không database thường nào chứa nổi. Video phải nằm trong <span class="kw">object storage</span> (kho lưu trữ file, ví dụ Amazon S3). Database chỉ lưu <span class="kw">metadata</span> (siêu dữ liệu): tiêu đề, người đăng, thời lượng, đường dẫn file.</p>
+
+<h3>Bandwidth <span class="sub">(băng thông)</span></h3>
+<ul>
+<li>Mỗi giây có 5.000 lượt xem bắt đầu, mỗi lượt kéo dài khoảng 10 phút = 600 giây.</li>
+<li><span class="kw">Concurrent viewers</span> (người xem cùng lúc): 5.000 × 600 = <span class="num">3 triệu người</span></li>
+<li>Một luồng video 720p tốn khoảng <b>5 Mbps</b>.</li>
+<li>Tổng bandwidth: 3 triệu × 5 Mbps = <span class="num">15 Tbps</span></li>
+</ul>
+<p>15 Tbps là cực kỳ lớn, một trung tâm dữ liệu không gánh nổi. Bắt buộc phải dùng <span class="kw">CDN</span> (Content Delivery Network — mạng phân phối nội dung): đặt bản sao video ở nhiều nơi trên thế giới, người xem lấy video từ máy chủ gần nhất.</p>
+
+<div class="card calc">
+<h3 style="margin-top:0">Thử thay số — Estimate calculator</h3>
+<label>DAU: <b id="dauVal">100</b> triệu</label>
+<input type="range" id="dau" min="10" max="500" step="10" value="100">
+<label>Views mỗi người / ngày: <b id="vpvVal">5</b></label>
+<input type="range" id="vpv" min="1" max="20" step="1" value="5">
+<label>Uploads / ngày: <b id="upVal">2</b> triệu</label>
+<input type="range" id="up" min="1" max="20" step="1" value="2">
+<p class="out" id="calcOut"></p>
+</div>
+
+<h3>API design <span class="sub">(thiết kế API)</span></h3>
+<p><b>Bắt đầu upload</b></p>
+<pre>POST /videos
+Body: { "title": "my video" }
+Returns: { "video_id": 123, "upload_url": "..." }</pre>
+<p>Client tải file thẳng lên object storage bằng <span class="kw">upload_url</span> (đường dẫn tải lên), không đi qua API server. File lớn đi qua API server sẽ làm nghẽn server.</p>
+<p><b>Xem video</b></p>
+<pre>GET /videos/{video_id}
+Returns: metadata + list of resolutions for streaming</pre>
+<p><b>Tìm kiếm</b></p>
+<pre>GET /search?q=learn+python
+Returns: list of videos matching the title</pre>
+
+<h3>Data model sketch <span class="sub">(phác thảo dữ liệu)</span></h3>
+<table>
+<tr><th>Bảng</th><th>Cột</th></tr>
+<tr><td><code>users</code></td><td>user_id, name, created_at</td></tr>
+<tr><td><code>videos</code></td><td>video_id, author_id, title, <b>status</b> (processing / ready), created_at</td></tr>
+</table>
+<p>Cột <b>status</b> (trạng thái) rất quan trọng: video vừa upload xong chưa xem được ngay, phải chờ transcoding xong mới thành <b>ready</b>.</p>
+<a class="top" href="#">↑ Về đầu trang</a>
+
+<h2 id="b3">Bước 3 — High-level design <span class="sub">(thiết kế tổng thể)</span></h2>
+
+<h3>Các thành phần chính — Main components</h3>
+<div class="flow">
+<div class="node"><b>Client</b><span class="d">phone / web / TV</span></div><div class="arrow">↓</div>
+<div class="node"><b>Load Balancer</b><span class="d">bộ cân bằng tải — chia request cho nhiều API server</span></div><div class="arrow">↓</div>
+<div class="node"><b>API Servers</b><span class="d">stateless (không giữ trạng thái) — thêm server là thêm sức chứa</span></div><div class="arrow">↓</div>
+<div class="cols">
+<div class="node"><b>Upload Service</b><span class="d">cấp upload_url, ghi metadata</span></div>
+<div class="node"><b>Watch Service</b><span class="d">đọc metadata, trả đường dẫn CDN</span></div>
+</div><div class="arrow">↓</div>
+<div class="node"><b>Object Storage (raw)</b><span class="d">file gốc người dùng vừa tải lên</span></div><div class="arrow">↓ message queue</div>
+<div class="node"><b>Transcoding Workers</b><span class="d">chuyển file gốc thành 360p / 720p / 1080p / 4K</span></div><div class="arrow">↓</div>
+<div class="node"><b>Object Storage (processed)</b><span class="d">các bản đã chuyển đổi</span></div><div class="arrow">↓</div>
+<div class="node"><b>CDN</b><span class="d">phân phối video từ máy chủ gần người xem nhất</span></div>
+</div>
+<p>Bên cạnh đó: <span class="kw">Metadata DB</span> lưu <code>users</code> và <code>videos</code>; <span class="kw">search index</span> (ví dụ Elasticsearch) phục vụ tìm kiếm.</p>
+
+<h3>Luồng upload — Upload flow</h3>
+<ol>
+<li>Client gọi <code>POST /videos</code> kèm tiêu đề.</li>
+<li>Upload Service tạo một dòng trong bảng <code>videos</code> với status = <b>processing</b>, rồi trả về <span class="kw">upload_url</span>.</li>
+<li>Client tải file thẳng lên object storage. File lớn được cắt thành nhiều <span class="kw">chunks</span> (mảnh nhỏ) để tải song song và tải tiếp được khi rớt mạng (<span class="kw">resumable upload</span>).</li>
+<li>Tải xong, hệ thống gửi một message vào <span class="kw">message queue</span> (hàng đợi): "video 123 needs transcoding".</li>
+<li>Transcoding Workers lấy việc từ queue, chuyển video thành 360p/720p/1080p/4K, cắt thành các đoạn ngắn để streaming.</li>
+<li>Xong hết, cập nhật status = <b>ready</b>. Từ lúc này video mới xem được.</li>
+</ol>
+<div class="card key"><p style="margin:0">Người tải lên không phải chờ transcoding — chỉ chờ file tải xong là đóng app được. Đây là <span class="kw">asynchronous processing</span> (xử lý bất đồng bộ).</p></div>
+
+<h3>Luồng xem — Watch flow</h3>
+<ol>
+<li>Client gọi <code>GET /videos/{video_id}</code>.</li>
+<li>Watch Service đọc metadata từ database (có <span class="kw">cache</span> cho video phổ biến).</li>
+<li>Trả về danh sách các resolution và đường dẫn trên CDN.</li>
+<li>Client phát video từ CDN gần nhất, tự chọn resolution theo tốc độ mạng: mạng yếu thì 360p, mạng mạnh thì 1080p — <span class="kw">adaptive bitrate streaming</span> (phát thích ứng theo băng thông).</li>
+<li>Video được cắt thành đoạn ngắn (khoảng 5–10 giây mỗi đoạn). Client tải từng đoạn một, nên tua video rất nhanh và đổi chất lượng giữa chừng được.</li>
+</ol>
+
+<h3>Luồng tìm kiếm — Search flow</h3>
+<ol>
+<li>Client gọi <code>GET /search?q=...</code>.</li>
+<li>Hệ thống tra trong <span class="kw">search index</span> (chỉ mục tìm kiếm, ví dụ Elasticsearch), không quét bảng <code>videos</code>.</li>
+<li>Index được cập nhật mỗi khi có video mới thành <b>ready</b>.</li>
+</ol>
+<a class="top" href="#">↑ Về đầu trang</a>
+
+<h2 id="b4">Bước 4 — Deep dive &amp; trade-offs <span class="sub">(đào sâu + đánh đổi)</span></h2>
+
+<h3>Vấn đề 1 — Transcoding quá chậm</h3>
+<p>Một video 10 phút, chuyển đổi tuần tự có thể mất hàng chục phút. Người dùng chờ lâu sẽ bỏ đi.</p>
+<p><b>Cách giải: <span class="kw">parallel transcoding</span></b> (chuyển đổi song song).</p>
+<ul>
+<li>Cắt video gốc thành nhiều đoạn ngắn.</li>
+<li>Giao mỗi đoạn cho một worker khác nhau — hàng trăm worker làm cùng lúc, mỗi worker xử lý một đoạn × một resolution.</li>
+<li>Xong thì ghép kết quả lại thành danh sách đoạn để streaming.</li>
+</ul>
+<p>Đây là mẫu <span class="kw">split → process in parallel → merge</span> (cắt nhỏ → xử lý song song → ghép lại), giống cách MapReduce hoạt động.</p>
+<p><b>Đánh đổi:</b> hệ thống phức tạp hơn, phải theo dõi đoạn nào xong, đoạn nào lỗi — nhưng thời gian chờ giảm từ chục phút xuống còn khoảng một phút.</p>
+
+<h3>Vấn đề 2 — Video phổ biến làm nghẽn CDN</h3>
+<p>Một video viral có thể có hàng triệu người xem cùng lúc. Nếu mọi người cùng lấy từ một máy chủ gốc (<span class="kw">origin server</span>), máy chủ đó sập.</p>
+<p><b>Cách giải: <span class="kw">CDN caching</span>.</b> CDN giữ bản sao video ở nhiều thành phố; người xem lấy từ điểm CDN gần nhất, không chạm vào origin. Video càng phổ biến, càng được giữ ở nhiều điểm CDN.</p>
+<p><b>Đánh đổi:</b> lưu trữ trên CDN tốn tiền, nên chỉ video có người xem mới được cache. Video ít người xem lấy thẳng từ origin — chậm hơn một chút nhưng rẻ. Đây là nguyên tắc <span class="kw">80/20</span>: phần lớn lượt xem dồn vào một phần nhỏ số video phổ biến.</p>
+
+<h3>Vấn đề 3 — Upload file lớn, mạng yếu</h3>
+<p>File video có thể vài GB. Tải một mạch mà rớt mạng ở 90% thì phải tải lại từ đầu — rất tệ.</p>
+<p><b>Cách giải: <span class="kw">chunked resumable upload</span></b> (tải theo mảnh, tiếp tục được).</p>
+<ul>
+<li>Client cắt file thành chunks khoảng 5–10 MB, mỗi chunk tải riêng, có xác nhận riêng.</li>
+<li>Rớt mạng thì chỉ tải lại chunk bị hỏng, các chunk đã xong giữ nguyên.</li>
+<li>Các chunk còn tải song song được, nhanh hơn tải một mạch.</li>
+</ul>
+
+<h3>Vấn đề 4 — Đếm lượt xem — View count</h3>
+<p>500 triệu views/ngày. Cộng 1 vào database cho mỗi lượt xem là 5.000 lần ghi/giây vào cùng một chỗ, và con số không cần chính xác tuyệt đối theo từng giây.</p>
+<p><b>Cách giải: <span class="kw">batch counting</span></b> (đếm theo lô): ghi lượt xem vào hàng đợi / bộ nhớ đệm trước, cộng dồn theo lô mỗi vài giây rồi mới ghi một lần vào database.</p>
+<p><b>Đánh đổi:</b> số view hiển thị chậm vài giây, nhưng database nhẹ đi rất nhiều. Đây là <span class="kw">eventual consistency</span> (nhất quán cuối cùng): số liệu cuối cùng sẽ đúng, chỉ là không đúng ngay lập tức.</p>
+
+<h3>Vấn đề 5 — Metadata DB phình to</h3>
+<p>2 triệu video/ngày là 730 triệu video/năm. Một database duy nhất sẽ quá tải.</p>
+<p><b>Cách giải: <span class="kw">sharding</span></b> (chia nhỏ database): chia bảng <code>videos</code> theo <code>video_id</code>, mỗi shard giữ một phần dữ liệu, truy vấn theo video_id đi thẳng tới đúng shard.</p>
+<p><b>Đánh đổi:</b> truy vấn quét nhiều shard (ví dụ liệt kê mọi video của một người) phức tạp hơn, nên cần thêm index phụ theo <code>author_id</code>.</p>
+
+<h3>Tóm tắt đánh đổi — Trade-off summary</h3>
+<table>
+<tr><th>Lựa chọn</th><th>Được</th><th>Mất</th></tr>
+<tr><td>Read-heavy 250:1 → transcoding mọi resolution lúc upload</td><td>Mọi lần xem đều nhanh</td><td>Tốn công + storage một lần lúc upload</td></tr>
+<tr><td>CDN + cache video phổ biến</td><td>Gánh 15 Tbps, độ trễ thấp toàn cầu</td><td>Tốn tiền lưu trữ trên CDN</td></tr>
+<tr><td>Xử lý bất đồng bộ (asynchronous)</td><td>Người tải lên không bị chặn, hệ thống không sập khi nhiều người upload</td><td>Video không xem được ngay sau upload</td></tr>
+<tr><td>Eventual consistency cho view count</td><td>Database nhẹ hơn nhiều</td><td>Số view chậm vài giây</td></tr>
+</table>
+
+<div class="card key">
+<p><b>Câu chốt khi phỏng vấn (nói tiếng Anh):</b></p>
+<p class="script">"Because the system is read-heavy at 250:1, I invest in transcoding and a CDN so every watch is fast, and I accept asynchronous upload processing and eventual consistency for counters like view count."</p>
+</div>
+<a class="top" href="#">↑ Về đầu trang</a>
+
+<h2 id="kw">Keywords <span class="sub">(từ khoá)</span></h2>
+<table>
+<tr><th>Keyword</th><th>Nghĩa</th></tr>
+<tr><td><b>streaming</b></td><td>phát trực tuyến — phát video theo từng đoạn ngắn, không tải hết file</td></tr>
+<tr><td><b>transcoding</b></td><td>chuyển đổi định dạng — chuyển video gốc thành nhiều resolution</td></tr>
+<tr><td><b>resolution</b></td><td>độ phân giải — 360p, 720p, 1080p, 4K</td></tr>
+<tr><td><b>object storage</b></td><td>kho lưu trữ file — nơi chứa file video, ví dụ Amazon S3</td></tr>
+<tr><td><b>metadata</b></td><td>siêu dữ liệu — thông tin mô tả video, lưu trong database</td></tr>
+<tr><td><b>CDN — Content Delivery Network</b></td><td>mạng phân phối nội dung — bản sao video đặt gần người xem</td></tr>
+<tr><td><b>adaptive bitrate streaming</b></td><td>phát thích ứng theo băng thông — tự đổi chất lượng theo tốc độ mạng</td></tr>
+<tr><td><b>chunked resumable upload</b></td><td>tải theo mảnh, tiếp tục được — rớt mạng chỉ tải lại mảnh hỏng</td></tr>
+<tr><td><b>asynchronous processing</b></td><td>xử lý bất đồng bộ — việc nặng làm sau, không chặn người dùng</td></tr>
+<tr><td><b>eventual consistency</b></td><td>nhất quán cuối cùng — dữ liệu cuối cùng sẽ đúng, không cần đúng ngay</td></tr>
+<tr><td><b>sharding</b></td><td>chia nhỏ database — mỗi máy giữ một phần dữ liệu</td></tr>
+<tr><td><b>read-heavy</b></td><td>đọc nhiều hơn ghi — lượt xem gấp 250 lần lượt tải lên</td></tr>
+</table>
+
+<h2 id="check">Tự kiểm tra</h2>
+<p class="sub">Trả lời trong đầu trước, rồi bấm mở đáp án.</p>
+<details><summary>1. Vì sao dám transcoding mọi resolution ngay lúc upload?</summary>
+<p>Vì hệ thống <b>read-heavy 250:1</b>: một lần upload được xem hàng trăm lần. Tốn công một lần lúc upload để mọi lần xem nhanh và rẻ.</p></details>
+<details><summary>2. View QPS và upload QPS là bao nhiêu?</summary>
+<p>View: 500 triệu ÷ 100.000 = <b>5.000/giây</b> (peak 10.000). Upload: 2 triệu ÷ 100.000 = <b>20/giây</b> (peak 40).</p></details>
+<details><summary>3. Vì sao file video không đi qua API server khi upload?</summary>
+<p>File rất lớn, đi qua API server sẽ làm nghẽn server. Client dùng <b>upload_url</b> tải thẳng lên <b>object storage</b>.</p></details>
+<details><summary>4. 15 Tbps bandwidth được gánh bằng cách nào?</summary>
+<p>Bằng <b>CDN</b>: bản sao video đặt ở nhiều thành phố, người xem lấy từ điểm gần nhất. Chỉ video phổ biến mới cache (nguyên tắc 80/20).</p></details>
+<details><summary>5. Transcoding một video 10 phút làm sao còn khoảng 1 phút?</summary>
+<p><b>Parallel transcoding</b>: cắt video thành đoạn ngắn, hàng trăm worker xử lý song song (đoạn × resolution), rồi ghép lại — mẫu split → process in parallel → merge.</p></details>
+<details><summary>6. Số view hiển thị chậm vài giây — chấp nhận được không? Tên gọi?</summary>
+<p>Được. Dùng <b>batch counting</b> để database nhẹ; số liệu cuối cùng sẽ đúng — <b>eventual consistency</b>.</p></details>
+
+<a class="top" href="#">↑ Về đầu trang</a>
+</div>
+
+<script type="text/plain" id="mdSource"># SD Bài 15 — Design YouTube (System Design)
+
+Quy trình 4 bước của Bài 12 — The Design Process:
+
+1. **Clarify requirements** (làm rõ yêu cầu)
+
+2. **Estimate scale + API** (ước lượng quy mô + API)
+
+3. **High-level design** (thiết kế tổng thể)
+
+4. **Deep dive & trade-offs** (đào sâu + đánh đổi)
+
+## Bước 1 — Clarify requirements (làm rõ yêu cầu)
+
+### Tính năng lõi — Core features
+
+Giữ đúng 3 tính năng:
+
+- **upload a video** (tải video lên)
+
+- **watch a video** (xem video, streaming)
+
+- **search for videos** (tìm video theo tiêu đề)
+
+Ngoài phạm vi (**out of scope**):
+
+- **like / dislike**
+
+- **comments** (bình luận)
+
+- **subscriptions** (đăng ký kênh)
+
+- **recommendations** (gợi ý video trang chủ)
+
+Lý do: phỏng vấn chỉ khoảng 45 phút.
+Phần khó nhất là upload, xử lý video
+và streaming ở quy mô lớn.
+Riêng recommendations đã đủ hết giờ.
+
+### Quy mô — Scale
+
+- **DAU (Daily Active Users)**: 100 triệu
+
+- Mỗi người xem **5 video/ngày**.
+
+- Tổng lượt xem: 100 triệu × 5
+  = **500 triệu views/ngày**
+
+- Lượt tải lên: khoảng **2 triệu uploads/ngày**.
+
+### Đọc so với ghi — Read vs write
+
+Hệ thống **extremely read-heavy**
+(đọc nhiều hơn ghi cực kỳ nhiều):
+
+- Views: 500 triệu/ngày
+
+- Uploads: 2 triệu/ngày
+
+- **Ratio** (tỉ lệ) đọc:ghi ≈ **250:1**
+
+Một video tải lên được xem hàng trăm lần.
+Nên ta dám tốn nhiều công sức
+**một lần duy nhất lúc upload**,
+để mọi lần xem đều nhanh và rẻ.
+Ý này chi phối toàn bộ thiết kế.
+
+### Nội dung video — Video content
+
+- Video trung bình dài **10 phút**.
+
+- Người dùng tải lên từ điện thoại/máy tính,
+  nhiều định dạng và chất lượng khác nhau.
+
+- Người xem dùng điện thoại, TV, web,
+  mạng nhanh chậm khác nhau.
+
+Hệ thống phải chuyển mỗi video
+thành nhiều **resolutions** (độ phân giải):
+360p, 720p, 1080p, 4K.
+Việc chuyển đổi này gọi là **transcoding**.
+Nó chậm và tốn tài nguyên,
+nên không được bắt người tải lên chờ.
+
+## Bước 2 — Estimate scale + API (ước lượng quy mô + API)
+
+Số đã chốt ở Bước 1:
+
+- **DAU**: 100 triệu
+
+- **Views**: 500 triệu/ngày
+
+- **Uploads**: 2 triệu video/ngày
+
+- **Ratio** đọc:ghi ≈ 250:1
+
+### View QPS (số lượt xem mỗi giây)
+
+- Công thức: views mỗi ngày ÷ số giây mỗi ngày
+
+- 1 ngày = 86.400 giây ≈ **100.000 giây**
+
+- **Average** (trung bình):
+  500 triệu ÷ 100.000 = **5.000 views/giây**
+
+- **Peak** (cao điểm, khoảng gấp 2):
+  5.000 × 2 = **10.000 views/giây**
+
+### Upload QPS (số lượt tải lên mỗi giây)
+
+- **Average**:
+  2 triệu ÷ 100.000 = **20 uploads/giây**
+
+- **Peak**: 20 × 2 = **40 uploads/giây**
+
+Upload ít hơn xem rất nhiều.
+Nhưng mỗi upload là một file video lớn,
+nên upload vẫn nặng theo cách khác.
+
+### Storage (dung lượng lưu trữ)
+
+- Video trung bình dài **10 phút**.
+
+- Sau **transcoding**,
+  một video có nhiều **resolutions**:
+  360p, 720p, 1080p, 4K.
+
+- Cộng tất cả các bản:
+  ước lượng khoảng **50 MB/video**.
+
+- Storage mỗi ngày:
+  2 triệu × 50 MB = **100 TB/ngày**
+
+- Storage mỗi năm:
+  100 TB × 365 ≈ **36,5 PB/năm**
+
+Không database thường nào chứa nổi.
+Video phải nằm trong **object storage**
+(kho lưu trữ file, ví dụ Amazon S3).
+
+Database chỉ lưu **metadata** (siêu dữ liệu):
+tiêu đề, người đăng, thời lượng, đường dẫn file.
+
+### Bandwidth (băng thông)
+
+- Mỗi giây có 5.000 lượt xem bắt đầu.
+
+- Mỗi lượt xem kéo dài khoảng 10 phút = 600 giây.
+
+- **Concurrent viewers** (người xem cùng lúc):
+  5.000 × 600 = **3 triệu người**
+
+- Một luồng video 720p tốn khoảng **5 Mbps**.
+
+- Tổng bandwidth:
+  3 triệu × 5 Mbps = **15 Tbps**
+
+15 Tbps là cực kỳ lớn.
+Bắt buộc phải dùng **CDN**
+(Content Delivery Network — mạng phân phối nội dung):
+đặt bản sao video ở nhiều nơi trên thế giới,
+người xem lấy video từ máy chủ gần nhất.
+
+### API design (thiết kế API)
+
+**Bắt đầu upload**
+
+```
+POST /videos
+Body: { "title": "my video" }
+Returns: { "video_id": 123, "upload_url": "..." }
+```
+
+Client tải file thẳng lên object storage
+bằng **upload_url** (đường dẫn tải lên),
+không đi qua API server.
+File lớn đi qua API server sẽ làm nghẽn server.
+
+**Xem video**
+
+```
+GET /videos/{video_id}
+Returns: metadata + danh sách
+các resolution để phát (streaming).
+```
+
+**Tìm kiếm**
+
+```
+GET /search?q=learn+python
+Returns: danh sách video khớp tiêu đề.
+```
+
+### Data model sketch (phác thảo dữ liệu)
+
+- **users**: user_id, name, created_at
+
+- **videos**: video_id, author_id, title,
+  status (processing / ready), created_at
+
+Cột **status** (trạng thái) rất quan trọng:
+video vừa upload xong chưa xem được ngay,
+phải chờ transcoding xong mới thành **ready**.
+
+## Bước 3 — High-level design (thiết kế tổng thể)
+
+### Các thành phần chính — Main components
+
+```
+Client (phone / web / TV)
+        |
+  Load Balancer
+        |
+   API Servers
+   /            \
+Upload        Watch
+Service       Service
+   |              |
+Object        CDN  <--  Transcoding
+Storage       |        Workers
+(raw)         |            |
+   |      Object Storage   |
+   +----> (processed) <----+
+              |
+        Metadata DB
+        (users, videos)
+```
+
+- **Load Balancer** (bộ cân bằng tải):
+  chia request cho nhiều API server.
+
+- **API Servers**: **stateless** (không giữ trạng thái).
+  Server nào cũng xử lý được request nào.
+  Thêm server là thêm sức chứa.
+
+- **Upload Service**: nhận yêu cầu upload,
+  cấp upload_url, ghi metadata.
+
+- **Object Storage (raw)**: chứa file gốc
+  người dùng vừa tải lên.
+
+- **Transcoding Workers**: đội máy xử lý video,
+  chuyển file gốc thành nhiều resolution.
+
+- **Object Storage (processed)**:
+  chứa các bản đã chuyển đổi.
+
+- **CDN**: phân phối video tới người xem
+  từ máy chủ gần họ nhất.
+
+- **Metadata DB**: lưu users và videos.
+
+### Luồng upload — Upload flow
+
+1. Client gọi `POST /videos` kèm tiêu đề.
+
+2. Upload Service tạo một dòng trong bảng videos
+   với status = **processing**,
+   rồi trả về **upload_url**.
+
+3. Client tải file thẳng lên object storage.
+   File lớn được cắt thành nhiều **chunks**
+   (mảnh nhỏ) để tải song song
+   và tải tiếp được khi rớt mạng
+   (**resumable upload**).
+
+4. Tải xong, hệ thống gửi một message
+   vào **message queue** (hàng đợi):
+   "video 123 cần transcoding".
+
+5. Transcoding Workers lấy việc từ queue,
+   chuyển video thành 360p/720p/1080p/4K,
+   cắt thành các đoạn ngắn để streaming.
+
+6. Xong hết, cập nhật status = **ready**.
+   Từ lúc này video mới xem được.
+
+Người tải lên không phải chờ transcoding.
+Họ chỉ chờ file tải xong là đóng app được.
+Đây là **asynchronous processing**
+(xử lý bất đồng bộ).
+
+### Luồng xem — Watch flow
+
+1. Client gọi `GET /videos/{video_id}`.
+
+2. Watch Service đọc metadata từ database
+   (có **cache** cho video phổ biến).
+
+3. Trả về danh sách các resolution
+   và đường dẫn trên CDN.
+
+4. Client phát video từ CDN gần nhất,
+   tự chọn resolution theo tốc độ mạng:
+   mạng yếu thì 360p, mạng mạnh thì 1080p.
+   Kỹ thuật này gọi là
+   **adaptive bitrate streaming**
+   (phát thích ứng theo băng thông).
+
+5. Video được cắt thành đoạn ngắn
+   (khoảng 5–10 giây mỗi đoạn).
+   Client tải từng đoạn một,
+   nên tua video rất nhanh
+   và đổi chất lượng giữa chừng được.
+
+### Luồng tìm kiếm — Search flow
+
+1. Client gọi `GET /search?q=...`.
+
+2. Hệ thống tra trong **search index**
+   (chỉ mục tìm kiếm, ví dụ Elasticsearch),
+   không quét bảng videos.
+
+3. Index được cập nhật mỗi khi
+   có video mới thành ready.
+
+## Bước 4 — Deep dive & trade-offs (đào sâu + đánh đổi)
+
+### Vấn đề 1 — Transcoding quá chậm
+
+Một video 10 phút, chuyển đổi tuần tự
+có thể mất hàng chục phút.
+Người dùng chờ lâu sẽ bỏ đi.
+
+Cách giải: **parallel transcoding**
+(chuyển đổi song song).
+
+- Cắt video gốc thành nhiều đoạn ngắn.
+
+- Giao mỗi đoạn cho một worker khác nhau.
+
+- Hàng trăm worker làm cùng lúc,
+  mỗi worker xử lý một đoạn × một resolution.
+
+- Xong thì ghép kết quả lại
+  thành danh sách đoạn để streaming.
+
+Đây là mẫu **split → process in parallel → merge**
+(cắt nhỏ → xử lý song song → ghép lại),
+giống cách MapReduce hoạt động.
+
+Đánh đổi: hệ thống phức tạp hơn,
+phải theo dõi đoạn nào xong, đoạn nào lỗi,
+nhưng thời gian chờ giảm từ chục phút
+xuống còn khoảng một phút.
+
+### Vấn đề 2 — Video phổ biến làm nghẽn CDN
+
+Một video viral có thể có
+hàng triệu người xem cùng lúc.
+Nếu mọi người cùng lấy từ một máy chủ gốc
+(**origin server**), máy chủ đó sập.
+
+Cách giải: **CDN caching**.
+
+- CDN giữ bản sao video
+  ở nhiều thành phố trên thế giới.
+
+- Người xem lấy từ điểm CDN gần nhất,
+  không chạm vào origin.
+
+- Video càng phổ biến,
+  càng được giữ ở nhiều điểm CDN.
+
+Đánh đổi: lưu trữ trên CDN tốn tiền,
+nên chỉ video có người xem mới được cache.
+Video ít người xem lấy thẳng từ origin,
+chậm hơn một chút nhưng rẻ.
+
+Đây là nguyên tắc **80/20**:
+phần lớn lượt xem dồn vào
+một phần nhỏ số video phổ biến.
+
+### Vấn đề 3 — Upload file lớn, mạng yếu
+
+File video có thể vài GB.
+Tải một mạch mà rớt mạng ở 90%
+thì phải tải lại từ đầu — rất tệ.
+
+Cách giải: **chunked resumable upload**
+(tải theo mảnh, tiếp tục được).
+
+- Client cắt file thành chunks khoảng 5–10 MB.
+
+- Mỗi chunk tải riêng, có xác nhận riêng.
+
+- Rớt mạng thì chỉ tải lại chunk bị hỏng,
+  các chunk đã xong giữ nguyên.
+
+- Các chunk còn tải song song được,
+  nhanh hơn tải một mạch.
+
+### Vấn đề 4 — Đếm lượt xem — View count
+
+500 triệu views/ngày.
+Cộng 1 vào database cho mỗi lượt xem
+là 5.000 lần ghi/giây vào cùng một chỗ,
+và con số không cần chính xác tuyệt đối
+theo từng giây.
+
+Cách giải: **batch counting** (đếm theo lô).
+
+- Ghi lượt xem vào hàng đợi / bộ nhớ đệm trước.
+
+- Cộng dồn theo lô mỗi vài giây
+  rồi mới ghi một lần vào database.
+
+Đánh đổi: số view hiển thị chậm vài giây,
+nhưng database nhẹ đi rất nhiều.
+Đây là **eventual consistency**
+(nhất quán cuối cùng):
+số liệu cuối cùng sẽ đúng,
+chỉ là không đúng ngay lập tức.
+
+### Vấn đề 5 — Metadata DB phình to
+
+2 triệu video/ngày là 730 triệu video/năm.
+Một database duy nhất sẽ quá tải.
+
+Cách giải: **sharding** (chia nhỏ database).
+
+- Chia bảng videos theo **video_id**.
+
+- Mỗi shard giữ một phần dữ liệu.
+
+- Truy vấn theo video_id đi thẳng tới đúng shard.
+
+Đánh đổi: truy vấn quét nhiều shard
+(ví dụ liệt kê mọi video của một người)
+phức tạp hơn,
+nên cần thêm index phụ theo author_id.
+
+### Tóm tắt đánh đổi — Trade-off summary
+
+- **Read-heavy 250:1** →
+  tốn công một lần lúc upload
+  (transcoding mọi resolution)
+  để mọi lần xem đều nhanh.
+
+- **CDN + cache video phổ biến** →
+  tốn tiền lưu trữ,
+  đổi lấy 15 Tbps bandwidth
+  và độ trễ thấp toàn cầu.
+
+- **Xử lý bất đồng bộ** →
+  video không xem được ngay sau upload,
+  đổi lấy việc người tải lên không bị chặn
+  và hệ thống không sập khi nhiều người upload.
+
+- **Eventual consistency cho view count** →
+  số view chậm vài giây,
+  đổi lấy database nhẹ hơn nhiều.
+
+Câu chốt khi phỏng vấn:
+"Vì hệ thống read-heavy 250:1,
+tôi đầu tư vào transcoding và CDN
+để lần xem nào cũng nhanh,
+chấp nhận upload xử lý bất đồng bộ
+và một số số liệu nhất quán cuối cùng."
+
+## Keywords (từ khoá)
+
+- **streaming** (phát trực tuyến): phát video
+  theo từng đoạn ngắn, không tải hết file.
+
+- **transcoding** (chuyển đổi định dạng):
+  chuyển video gốc thành nhiều resolution.
+
+- **resolution** (độ phân giải):
+  360p, 720p, 1080p, 4K.
+
+- **object storage** (kho lưu trữ file):
+  nơi chứa file video, ví dụ Amazon S3.
+
+- **metadata** (siêu dữ liệu):
+  thông tin mô tả video, lưu trong database.
+
+- **CDN — Content Delivery Network**
+  (mạng phân phối nội dung):
+  bản sao video đặt gần người xem.
+
+- **adaptive bitrate streaming**
+  (phát thích ứng theo băng thông):
+  tự đổi chất lượng theo tốc độ mạng.
+
+- **chunked resumable upload**
+  (tải theo mảnh, tiếp tục được):
+  rớt mạng chỉ tải lại mảnh hỏng.
+
+- **asynchronous processing**
+  (xử lý bất đồng bộ):
+  việc nặng làm sau, không chặn người dùng.
+
+- **eventual consistency**
+  (nhất quán cuối cùng):
+  dữ liệu cuối cùng sẽ đúng, không cần đúng ngay.
+
+- **sharding** (chia nhỏ database):
+  mỗi máy giữ một phần dữ liệu.
+
+- **read-heavy** (đọc nhiều hơn ghi):
+  lượt xem gấp 250 lần lượt tải lên.</script>
+<script>
+var fs=21;
+function setFs(v){fs=Math.max(16,Math.min(30,v));document.documentElement.style.setProperty('--fs',fs+'px');}
+document.getElementById('bigger').onclick=function(){setFs(fs+1);};
+document.getElementById('smaller').onclick=function(){setFs(fs-1);};
+var btn=document.getElementById('copyMd');
+btn.onclick=function(){
+  var t=document.getElementById('mdSource').textContent.trim();
+  function done(){btn.textContent='Đã copy ✓';setTimeout(function(){btn.textContent='Copy Markdown';},2000);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}
+};
+document.getElementById('dlHtml').onclick=function(){
+  var src='<!doctype html>\n'+document.documentElement.outerHTML;
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([src],{type:'text/html'}));
+  a.download='sd-bai-15-design-youtube.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+};
+function fmt(n){return n.toLocaleString('vi-VN');}
+function calc(){
+  var dau=+document.getElementById('dau').value, vpv=+document.getElementById('vpv').value, up=+document.getElementById('up').value;
+  document.getElementById('dauVal').textContent=dau;
+  document.getElementById('vpvVal').textContent=vpv;
+  document.getElementById('upVal').textContent=up;
+  var views=dau*1e6*vpv, viewQps=views/1e5, upQps=up*1e6/1e5;
+  var storageTB=up*1e6*50/1e6, conc=viewQps*600, bw=conc*5/1e6;
+  document.getElementById('calcOut').innerHTML=
+    'Views/ngày: <b class="num">'+fmt(views/1e6)+' triệu</b> · View QPS: <b class="num">'+fmt(viewQps)+'</b> (peak '+fmt(viewQps*2)+')<br>'+
+    'Upload QPS: <b class="num">'+fmt(upQps)+'</b> (peak '+fmt(upQps*2)+') · Storage: <b class="num">'+fmt(storageTB)+' TB/ngày</b><br>'+
+    'Concurrent viewers: <b class="num">'+fmt(conc/1e6)+' triệu</b> · Bandwidth: <b class="num">'+fmt(Math.round(bw*10)/10)+' Tbps</b>';
+}
+['dau','vpv','up'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+calc();
+</script>
+</body>
+</html>
