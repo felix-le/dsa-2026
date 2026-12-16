@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-1-steering-long-session.html
+
 # Claude Code in Action
 
 ## 1. Steering Long Sessions

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binary Tree Basics — Inorder Traversal Guide</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Binary Tree Basics — Inorder Traversal Guide</h1><p>File gốc trong repo: <code>_1.dsa/binary_tree.md</code></p>
+<div class="card"><h2>Binary Tree Basics — Inorder Traversal Guide</h2>
+<p>For LeetCode #94 Binary Tree Inorder Traversal. Method: DFS (Depth-First Search) — Inorder Traversal.</p>
+<h3>1. What a binary tree is</h3>
+<p>A binary tree (cây nhị phân) is made of nodes (nút) connected by arrows, like a linked list. The difference is the number of arrows:</p>
+<ul>
+<li>Linked list: each node has <strong>1 arrow</strong> (<code>next</code>). You walk in one straight line.</li>
+<li>Binary tree: each node has <strong>2 arrows</strong> (<code>left</code> and <code>right</code>). The path branches (rẽ nhánh) like a tree.</li>
+</ul>
+<p>Words you need:</p>
+<ul>
+<li><strong>root</strong> (gốc): the top node. The problem gives you <code>root</code>; you start there and walk down.</li>
+<li><strong>child</strong> (con): a node below another node. Each node has at most 2 children: left child and right child.</li>
+<li><strong>parent</strong> (cha/mẹ): the node above a child.</li>
+<li><strong>leaf</strong> (lá): a node with no children (<code>left = None</code> and <code>right = None</code>).</li>
+<li><strong>subtree</strong> (cây con): a node plus everything below it. Every child is the root of its own subtree.</li>
+<li><strong>null / None</strong> (rỗng): there is no child on that side.</li>
+</ul>
+<p>Example tree — root is 1, left child is 2, right child is 3:</p>
+<pre>    1
+   / \
+  2   3</pre>
+<p>Nodes 2 and 3 are leaves. Node 2 with everything below it (just itself here) is the left subtree of 1.</p>
+<h3>2. TreeNode in Python</h3>
+<p>LeetCode gives you this class. You do not write it; you only use it:</p>
+<pre>class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # the number stored in this node
+        self.left = left    # left child, or None
+        self.right = right  # right child, or None</pre>
+<p>Compare with the linked list node from problem #21:</p>
+<pre>class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next    # ONE arrow</pre>
+<p>Building the example tree by hand:</p>
+<pre>root = TreeNode(1)
+root.left = TreeNode(2)
+root.right = TreeNode(3)</pre>
+<p>Reading values: <code>root.val</code> is 1, <code>root.left.val</code> is 2, <code>root.right.val</code> is 3, <code>root.left.left</code> is <code>None</code>.</p>
+<p>How LeetCode writes a tree as a list, for example <code>[1, null, 2, 3]</code>: read level by level (theo từng tầng). Root is 1, its left child is <code>null</code>, its right child is 2, and 2&#x27;s left child is 3:</p>
+<pre>1
+ \
+  2
+ /
+3</pre>
+<h3>3. Traversal: visiting every node in an order</h3>
+<p>Traversal (duyệt cây) means visiting every node exactly once and collecting the values in some order. There are three classic orders. They differ only in <strong>when you take the root&#x27;s value</strong>:</p>
+<ul>
+<li><strong>Preorder</strong>: root → left → right</li>
+<li><strong>Inorder</strong>: left → root → right</li>
+<li><strong>Postorder</strong>: left → right → root</li>
+</ul>
+<p>Same tree, three different answers:</p>
+<pre>    1
+   / \
+  2   3</pre>
+<table><tr><th>Order</th><th>Rule</th><th>Result</th></tr><tr><td>Preorder</td><td>root, left, right</td><td>[1, 2, 3]</td></tr><tr><td>Inorder</td><td>left, root, right</td><td>[2, 1, 3]</td></tr><tr><td>Postorder</td><td>left, right, root</td><td>[2, 3, 1]</td></tr></table>
+<p>Memory hook: the prefix tells you where the root goes. <strong>Pre</strong> = root first, <strong>in</strong> = root in the middle, <strong>post</strong> = root last. Left always comes before right.</p>
+<p>Problem #94 asks for <strong>inorder</strong>: left subtree first, then the root value, then the right subtree.</p>
+<h3>4. How recursion walks the tree</h3>
+<p>Recursion (đệ quy) fits trees because a subtree is itself a smaller tree. The thinking pattern:</p>
+<ul>
+<li><strong>Base case</strong> (trường hợp dừng): if the node is <code>None</code>, there is nothing to visit. Return.</li>
+<li><strong>Recursive case</strong>: do the same job on the left subtree, take the root value, then do the same job on the right subtree. Trust that each smaller call does its part correctly.</li>
+</ul>
+<p>Pseudocode for inorder:</p>
+<pre>function inorder(node):
+    if node is None: return
+    inorder(node.left)     # whole left subtree first
+    visit(node.val)        # then the root
+    inorder(node.right)    # then the whole right subtree</pre>
+<p>Hand-trace on <code>[1, null, 2, 3]</code>:</p>
+<pre>1
+ \
+  2
+ /
+3</pre>
+<ul>
+<li>Start at 1. Left child is <code>None</code> → nothing. Visit <strong>1</strong>. Go right to 2.</li>
+<li>At 2: go left to 3 first.</li>
+<li>At 3: left <code>None</code>, visit <strong>3</strong>, right <code>None</code>. Done with 3.</li>
+<li>Back at 2: visit <strong>2</strong>. Right child is <code>None</code>. Done.</li>
+</ul>
+<p>Result: <code>[1, 3, 2]</code>. This matches Example 1 of problem #94.</p>
+<p>One more trace, bigger tree <code>[1, 2, 3, 4, 5, null, 8, null, null, 6, 7, 9]</code>:</p>
+<pre>        1
+       / \
+      2   3
+     / \   \
+    4   5   8
+       / \ /
+      6  7 9</pre>
+<p>Inorder (left → root → right) gives: <code>[4, 2, 6, 5, 7, 1, 3, 9, 8]</code>.</p>
+<p>Check the left half by hand: subtree rooted at 2 → left subtree 4 gives <code>[4]</code>, visit 2, right subtree 5 gives <code>[6, 5, 7]</code>. Together: <code>[4, 2, 6, 5, 7]</code>. Then visit 1, then the right subtree gives <code>[3, 9, 8]</code>.</p>
+<p>Complexity: every node is visited once, so time is O(n). The recursion stack can grow as deep as the tree height, so extra space is O(h), where h is the height (chiều cao) of the tree.</p>
+<h3>5. Keywords and next step</h3>
+<ul>
+<li><strong>binary tree</strong> (noun, cây nhị phân): a tree where each node has at most two children, left and right.</li>
+<li><strong>root</strong> (noun, gốc): the top node of the tree.</li>
+<li><strong>child</strong> (noun, con): a node directly below another node.</li>
+<li><strong>leaf</strong> (noun, lá): a node with no children.</li>
+<li><strong>subtree</strong> (noun, cây con): a node and all nodes below it.</li>
+<li><strong>traversal</strong> (noun, duyệt): visiting every node in a defined order.</li>
+<li><strong>inorder</strong> (adjective, thứ tự giữa): left subtree, then root, then right subtree.</li>
+<li><strong>recursive</strong> (adjective, đệ quy): a function that calls itself on smaller input.</li>
+<li><strong>iteratively</strong> (adverb, lặp): using a loop instead of recursion. Problem #94 mentions this as a follow-up; recursion first.</li>
+</ul>
+<p>Next step: write the Python solution for #94 yourself from the pseudocode in section 4. You need a result list to collect values, and a helper function that walks the tree. Then submit on LeetCode.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

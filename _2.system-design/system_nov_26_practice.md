@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-nov-26-practice.html
+
 # Problem
 
 a photo-sharing app has 10 million daily active users (DAU). Each user upload 2 photos per day.

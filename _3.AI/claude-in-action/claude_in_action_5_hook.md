@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-5-hook.html
+
 # Hooks
 
 Claude > Read hook > do something

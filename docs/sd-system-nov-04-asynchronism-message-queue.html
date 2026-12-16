@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 8 — Asynchronism (Message Queue)</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Bài 8 — Asynchronism (Message Queue)</h1><p>File gốc trong repo: <code>_2.system-design/system_nov_04_asynchronism_message_queue.md</code></p>
+<div class="card"><h2>Lesson 8: asynchronism, message queue and task queue</h2>
+<h3>Problems:</h3>
+<p>In lesson 1: we know:</p>
+<ul>
+<li>latency is the time it takes to process a request.</li>
+<li>Throughput is the number of request in a period time.</li>
+</ul>
+<p>However, when one thread is blocking, it will increase latency itself and reduce the throughput.</p>
+<h4>For example:</h4>
+<p>when we call one person, we need to wait until the person is free call. We cannot connect him whenever he is in a call.</p>
+<p>So, in real life, users send an email -&gt; they wait for 3 seconds until they can get the response.</p>
+<p>During 3 seconds, the flow: user send request to a server -&gt; the server send his email.</p>
+<p>-&gt; wait for database, wait for sending email, ...</p>
+<h4>Advantage &amp; disadvantage:</h4>
+<ul>
+<li>easy to understand, step by step</li>
+<li>one step is down, -&gt; others are down -&gt; performance of server is down</li>
+</ul>
+<p>-&gt; Throughput is down.</p>
+<h3>II. message queue</h3>
+<p>In lesson 5: we learned load balance: a system separate requests into multiple servers at the same time, so no servers get overload.</p>
+<p>Queue will order requests with time flow.</p>
+<h4>Definition:</h4>
+<p>message queue is a queue connect producer, and consumer where resolve the message. its duty is to push message into a queue.</p>
+<p>By doing that the system will decoupling. producer and consumer will work independently.</p>
+<p>It is a buffer while the traffic spike - when peak traffic in only few mins.</p>
+<p>Solution names:</p>
+<p>RabbitMQ: message broker - flexing routing - send correct addresses.</p>
+<p>Kafka: store a mount of messages</p>
+<p>SQS: Solution from Amazon control.</p>
+<h4>Tasks?</h4>
+<p>Task queue will get tasks then send them to workers then take the results.</p>
+<p>Background jobs: working without attention from users.</p>
+<p>In python we have Celery and RQ. One can control multiple workers while one is lighter. Their jobs:</p>
+<ul>
+<li>retry</li>
+<li>Scheduling</li>
+<li>Result tracking.</li>
+</ul>
+<h3>III. Trade-off</h3>
+<h4>The communicate way:</h4>
+<ul>
+<li>At least once: it can send twice to make sure delivery successfully/.</li>
+<li>At most once: send only 1 time but the letter can be lost.</li>
+</ul>
+<p>Dangerous: back-pressure:</p>
+<p>Consumer is slower than producer -&gt; Queue is longer and longer -&gt; must choose:</p>
+<ul>
+<li>slow down producer</li>
+<li>reduce the message in message queue?</li>
+</ul>
+<p>--&gt; otherwise, the server will be crashed as overload of memory.</p>
+<h4>IIII. When and when not</h4>
+<p>Should use:</p>
+<ul>
+<li>waiting jobs: send email, create receipts</li>
+<li>Traffic spike (up/down)</li>
+<li>retry</li>
+</ul>
+<p>Shouldn&#x27;t use:</p>
+<ul>
+<li>Show result immediately</li>
+<li>Easy job</li>
+<li>System is small</li>
+</ul></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

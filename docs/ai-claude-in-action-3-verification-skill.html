@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification Skill</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Verification Skill</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_3_verification_skill.md</code></p>
+<div class="card"><h2>Verification Skill</h2>
+<h3>1. What a Verification Skill Does</h3>
+<p>A verification skill:</p>
+<ul>
+<li>Runs the test suite.</li>
+<li>Reads the diff.</li>
+<li>Checks that no test was weakened just to make things pass.</li>
+<li>Reports pass or fail with the evidence attached.</li>
+</ul>
+<h3>2. Two Parts of a Skill</h3>
+<p>A skill has two parts:</p>
+<h4>Description</h4>
+<p>The description acts like a conditional state. When the context matches, the skill runs.</p>
+<p>Example: <code>Use after any refactor or code change to verify it.</code></p>
+<h4>Procedure</h4>
+<p>The procedure contains fixed steps. The output from teammates follows the same structure.</p>
+<h3>3. Verification Principles</h3>
+<h4>A Green Test Is Not Enough</h4>
+<p>Sometimes Claude changes the condition instead of fixing the code, and the test still passes.</p>
+<p><strong>Original:</strong></p>
+<pre>expect(total).toBe(150);</pre>
+<p><strong>AI changed:</strong></p>
+<pre>expect(total).toBeGreaterThan(0);</pre>
+<h4>Define What &quot;Done&quot; Means</h4>
+<p>Verification must be specific:</p>
+<p>&gt; Run 42 tests, 42 pass, the type check reports 0 errors, and the tests were not changed.</p>
+<h3>4. Skill Folder Structure</h3>
+<p>A skill folder has one entry point and two supporting resources:</p>
+<pre>pre-commit-check/
+├── SKILL.md             # entry point, always read first
+├── reference.md         # detailed guide, read when SKILL.md says so
+└── scripts/
+    └── check.sh         # executable check, run when SKILL.md says so</pre>
+<h4>Example: How the Skill Works</h4>
+<p>The purpose of this skill is to prevent <code>console.log</code> from being left in <code>src/</code> before a commit.</p>
+<p><code>SKILL.md</code> controls the order:</p>
+<pre>---
+name: verify-pre-commit
+description: Use before a commit to check that no console.log remains in src/.
+---
+
+1. Read `reference.md`.
+2. Run `scripts/check.sh`.
+3. If the check fails, fix the code and run it again.
+4. Run the test suite.
+5. Read the diff and check that no test was weakened.
+6. Report pass or fail with evidence.
+</pre>
+<pre></pre>
+<p><code>reference.md</code> explains the rule:</p>
+<pre>Do not use `console.log` in `src/`.
+Use the application logger instead.</pre>
+<p><code>scripts/check.sh</code> enforces the rule:</p>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+if grep -Rn &quot;console.log&quot; src/; then
+    echo &quot;FAIL&quot;
+    exit 1
+else
+    echo &quot;PASS&quot;
+fi</pre>
+<h4>Before and After</h4>
+<p>Before — <code>src/login.js</code>:</p>
+<pre>console.log(user.password);</pre>
+<pre>$ bash scripts/check.sh
+src/login.js:5:console.log(user.password);
+FAIL</pre>
+<p>After — the same file, <code>src/login.js</code>:</p>
+<pre>logger.info(&quot;user logged in&quot;);</pre>
+<pre>$ bash scripts/check.sh
+PASS</pre>
+<p><strong>Conclusion:</strong> The <code>console.log</code> line was removed and replaced with <code>logger.info</code>; the check now passes.</p>
+<h3>5. Which Instruction Surface Owns Each Rule?</h3>
+<ul>
+<li><strong><code>CLAUDE.md</code>:</strong> Rules for everywhere, such as naming and where to store files.</li>
+<li><strong><code>SKILL.md</code>:</strong> Procedures and introductory material for a specific type of work.</li>
+<li><strong>Hook:</strong> Hard rules that Claude must always follow.</li>
+</ul>
+<h4>Rule Strength</h4>
+<ul>
+<li><strong>Introduction and steps:</strong> <code>CLAUDE.md</code> for all work + skill files for a specific job. Claude usually follows these rules, but they are not hard enforcement.</li>
+<li><strong>Hook:</strong> Must be followed.</li>
+</ul>
+<h3>6. Recommended First Skill</h3>
+<p>A skill is a reusable component. The first skill should be a check or verification skill.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

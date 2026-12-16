@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-7-github-action.html
+
 # GitHub Actions and Code Review
 
 ## 1. Code Review with the Claude GitHub App

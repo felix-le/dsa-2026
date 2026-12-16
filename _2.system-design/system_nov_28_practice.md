@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-nov-28-practice.html
+
 # Photo-Sharing App Storage Estimation
 
 ## Problem

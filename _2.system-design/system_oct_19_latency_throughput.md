@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-oct-19-latency-throughput.html
+
 # Lesson 1:
 
 Performance vs Scalability, Latency vs Throughput

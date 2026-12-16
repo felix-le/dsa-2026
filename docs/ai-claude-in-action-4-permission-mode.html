@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permission Modes</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Permission Modes</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_4_permission_mode.md</code></p>
+<div class="card"><h2>Permission Modes</h2>
+<p>Claude Code has six permission modes:</p>
+<ul>
+<li><strong>Manual</strong>: Reads are allowed. Claude asks first for everything else.</li>
+<li><strong>Accept edits</strong>: Reads, file edits, and common file system bash commands run without asking. Use this mode to review the changes after they happen.</li>
+<li><strong>Plan</strong>: Claude researches and proposes changes without editing anything.</li>
+<li><strong>Auto</strong>: Accepts everything. A separate classifier model reviews most actions before they run.</li>
+<li><strong>Don&#x27;t ask</strong>: Allows file reads inside your working directories and pre-approved tools.</li>
+<li><strong>Bypass permissions</strong>: Skips all checks. Only run it inside an isolated container or virtual machine.</li>
+</ul>
+<h3>Switching Modes</h3>
+<p>Press <code>Shift+Tab</code> to cycle through the visible modes:</p>
+<p><code>Manual &gt; Accept edits &gt; Plan &gt; Auto</code></p>
+<h3>Hidden Modes</h3>
+<h4>Don&#x27;t Ask</h4>
+<p>Set it at startup or in <code>settings.json</code>:</p>
+<pre>claude --permission-mode dontAsk</pre>
+<pre>{ &quot;permissions&quot;: { &quot;defaultMode&quot;: &quot;dontAsk&quot; } }</pre>
+<h4>Bypass Permissions</h4>
+<pre>claude --dangerously-skip-permissions</pre>
+<h3>Auto Mode in Detail</h3>
+<p>Auto mode is for hands-off work. Claude can work independently, but guardrails stop it from doing the following:</p>
+<ul>
+<li>Deploying to production or running database migrations</li>
+<li>Force pushing, or piping downloaded code straight into a shell</li>
+<li>Sending sensitive data (such as <code>.env</code> files or tokens) to external endpoints</li>
+<li>Irreversibly deleting files that existed before the session</li>
+</ul>
+<p>It suits:</p>
+<ul>
+<li>CI pipelines</li>
+<li>Scheduled jobs</li>
+<li>Overnight batches</li>
+</ul>
+<h4>Key Takeaway</h4>
+<p>The guardrails let Claude finish tasks that can be restored, but block actions that are hard or impossible to undo, such as database changes.</p>
+<p>The classifier checks the <strong>intent</strong> of an action, not the exact code. So add a <strong>stop hook</strong> that runs after Claude finishes to verify the result.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

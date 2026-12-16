@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifying Unsupervised Runs</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Verifying Unsupervised Runs</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_8_verifying_unsupervised.md</code></p>
+<div class="card"><h2>Verifying Unsupervised Runs</h2>
+<h3>1. The Big Idea</h3>
+<p>Claude ran a task unsupervised and said &quot;Done!&quot; Before using the result, you</p>
+<p>must verify what it actually did.</p>
+<p>&gt; The less you watched -&gt; the more you verify.</p>
+<h3>2. Choose a Safe Permission Mode</h3>
+<ul>
+<li>Auto mode: a classifier check most action for danger before they run - Only for dangerous NOT for is this code correct?</li>
+<li>Bypass permission: no checks at all.</li>
+</ul>
+<h3>3. Start with the Diff, Not the Summary</h3>
+<ul>
+<li>Summary = what Claude says it did.</li>
+<li>Diff = What Claude actually changed, line by line.</li>
+</ul>
+<pre>git diff --stat:
+  src/components/LoginButton.tsx   | 2 +-
+  src/config/database.ts           | 5 +++--    &lt;- Why is this here?!
+  tests/login.test.ts              | 3 +--      &lt;- Why did tests change?!
+</pre>
+<h4>3.1 How to Check</h4>
+<ul>
+<li>Run /code-review: Claude walks through the changes and flags issues</li>
+<li>Run git diff: read it with your own eyes</li>
+<li>Read the files in the plan first</li>
+<li>The look for anything outside the plan</li>
+</ul>
+<h3>4. Turn Tests into a Gate, Not a Promise</h3>
+<ul>
+<li>Promise: Claude says tests passed -&gt; need to check again as it migh weakened a test</li>
+<li>Gate = Code forces the tests to run -&gt; Claude can&#x27;t skip (with hooks)</li>
+</ul>
+<h4>4.1 Stop Hook: Run Tests Before Claude Stops</h4>
+<p>Use this when Claude wants to end its turn even the test fail/ refuses</p>
+<p><code>.claude/settings.json:</code></p>
+<pre>{
+  &quot;hooks&quot;: {
+    &quot;Stop&quot;: [
+      {
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;.claude/hooks/run-tests.sh&quot; }
+        ]
+      }
+    ]
+  }
+}</pre>
+<p><code>.claude/hooks/run-tests.sh:</code></p>
+<pre>#!/bin/bash
+# Run the tests. If they fail, block Claude from stopping.
+if ! npm test &gt; /tmp/test-output.txt 2&gt;&amp;1; then
+  echo &quot;Tests failed. Fix them before finishing:&quot; &gt;&amp;2
+  tail -n 20 /tmp/test-output.txt &gt;&amp;2
+  exit 2   # exit 2 = block, and send this message back to Claude
+fi
+exit 0     # exit 0 = tests passed, Claude may stop</pre>
+<h4>4.2 PostToolUse Hook: Check After Editing</h4>
+<p><code>.claude/settings.json:</code></p>
+<pre>{
+  &quot;hooks&quot;: {
+    &quot;PostToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Edit|Write&quot;,
+        &quot;hooks&quot;: [
+          {
+            &quot;type&quot;: &quot;command&quot;,
+            &quot;command&quot;: &quot;.claude/hooks/lint-and-typecheck.sh&quot;
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+<p><code>.claude/hooks/lint-and-typecheck.sh:</code></p>
+<pre>#!/bin/bash
+# After each edit, check code style and types.
+if ! npx eslint . &gt; /tmp/lint.txt 2&gt;&amp;1; then
+  echo &quot;Lint errors found:&quot; &gt;&amp;2
+  cat /tmp/lint.txt &gt;&amp;2
+  exit 2
+fi
+if ! npx tsc --noEmit &gt; /tmp/types.txt 2&gt;&amp;1; then
+  echo &quot;Type errors found:&quot; &gt;&amp;2
+  cat /tmp/types.txt &gt;&amp;2
+  exit 2
+fi
+exit 0</pre>
+<h4>4.3 Exit Codes</h4>
+<ul>
+<li>0 OK, continue</li>
+<li>2 Block and send the error message to Claude</li>
+<li>1 NOT blocking, just logged. Common mistake</li>
+</ul>
+<h4>4.4 Full Verification Flow</h4>
+<pre>1. Claude edits login.ts
+2. PostToolUse hook -&gt; type check fails -&gt; exit 2
+3. Claude reads &quot;Type error on line 12&quot; -&gt; fixes it
+4. Claude says &quot;I&#x27;m done&quot;
+5. Stop hook -&gt; runs tests -&gt; 1 test fails -&gt; exit 2
+6. Claude reads the failure -&gt; fixes the code
+7. Claude says &quot;I&#x27;m done&quot; again
+8. Stop hook -&gt; all tests pass -&gt; exit 0
+9. Claude really stops</pre>
+<h3>5. Get a Cold Second Opinion</h3>
+<p>Cold here means no memory of how the code was built.</p>
+<p>Session A (wrote the code):</p>
+<p>&quot;I skipped input validation because the frontend already checks it.&quot;</p>
+<p>Session B (fresh, no memory), reviewing the diff:</p>
+<p>&quot;The API accepts user input with no validation.</p>
+<p>Anyone can call this endpoint directly and skip the frontend.</p>
+<p>This is a security risk.&quot;</p>
+<p>-&gt; Conclusion: you need to use 2 different agents to write and check.</p>
+<h3>6. Verify Headless Runs by JSON Result and Exit Code</h3>
+<p>For headless runs (claude <code>-p</code>), don’t read prose. Check the exit code and the JSON result.</p>
+<pre>claude -p &quot;Fix the failing tests in src/billing&quot; \
+  --output-format json &gt; result.json
+
+# 1. Did the command itself succeed?
+if [ $? -ne 0 ]; then
+  echo &quot;Claude run failed&quot;
+  exit 1
+fi
+
+# 2. Did the run end with an error?
+if [ &quot;$(jq -r .is_error result.json)&quot; = &quot;true&quot; ]; then
+  echo &quot;Claude reported an error&quot;
+  exit 1
+fi
+# 3. Don&#x27;t trust the words. Run the tests yourself.
+npm test
+</pre>
+<p>Verify by your own tests, not Claude&#x27;s words.</p>
+<h3>7. Putting It Together</h3>
+<p>Make the verification as serious as the unsupervised run was:</p>
+<table><tr><th>Step</th><th>What to do</th><th>Why</th></tr><tr><td>1</td><td>Read the diff yourself</td><td>The summary can hide surprises.</td></tr><tr><td>2</td><td>Turn tests into a Stop hook gate</td><td>Claude cannot skip or fake tests.</td></tr><tr><td>3</td><td>Check headless runs by JSON and exit code</td><td>Machines read data, not prose.</td></tr><tr><td>4</td><td>Get a cold second opinion</td><td>Fresh eyes catch rationalized mistakes.</td></tr><tr><td>5</td><td>Test by your test cases</td><td>make suere it work</td></tr></table></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-nov-04-asynchronism-message-queue.html
+
 # Lesson 8: asynchronism, message queue and task queue
 
 ## Problems:

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#14 Longest Common Prefix</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>#14 Longest Common Prefix</h1><p>Link gốc LeetCode: <a href="https://leetcode.com/problems/longest-common-prefix/" target="_blank">longest-common-prefix</a></p>
+<div class="card"><h2>Mục lục</h2><ul><li><a href="#method">Phương pháp</a></li><li><a href="#idea">Ý tưởng</a></li><li><a href="#code">Code của bạn</a></li><li><a href="#complexity">Độ phức tạp</a></li><li><a href="#keywords">Keywords</a></li></ul></div>
+<div class="card" id="method"><h2>Phương pháp — Method</h2><p class="method">Pairwise Shrink (thu hẹp từng cặp)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="idea"><h2>Ý tưởng — Idea</h2><p>Lấy chuỗi đầu làm prefix. So prefix với từng chuỗi tiếp theo, chỉ giữ phần đầu chung. Prefix chỉ ngắn dần, rỗng là trả về &quot;&quot; ngay.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="code"><h2>Code của bạn — Your solution</h2><p>File gốc trong repo: <code>_1.dsa/dsa_oct_28_longestCommonPrefix.py</code></p><pre># Write a function to find the longest common prefix string amongst an array of strings.
+
+# If there is no common prefix, return an empty string &quot;&quot;.
+
+# Example 1:
+
+# Input: strs = [&quot;flower&quot;,&quot;flow&quot;,&quot;flight&quot;]
+#Output: &quot;fl&quot;
+#Example 2:
+
+#Input: strs = [&quot;dog&quot;,&quot;racecar&quot;,&quot;car&quot;]
+#Output: &quot;&quot;
+#Explanation: There is no common prefix among the input strings.
+#Constraints:
+
+#1 &lt;= strs.length &lt;= 200
+#0 &lt;= strs[i].length &lt;= 200
+#strs[i] consists of only lowercase English letters if it is non-empty.
+
+&quot;&quot;&quot;
+From the requirements:
+- Prefix is starting from the beginning.
+- separate for each pair
+- compare strs[0] with strs[1] =&gt; common characters
+- keep only the result, do not repeat this step for the next element of strs
+- use the prefix to compare the next element:
+
+if it is the same -&gt; move the next element
+if it has only 2 out of 5 common letter -&gt; keep only 2
+Notice: the prefix only reduces!!!
+
+- if prefix = &quot;&quot; -&gt; return &quot;&quot;
+- repeat all step until end of the array.
+
+pseudocode:
+
+declare prefix = strs[0] - the first element of strs
+
+create a loop to check each element from the second element of strs 
+
+for word in strs[1:]
+i= 0
+while i &lt; len(prefix) and i &lt; len(word) and prefix[i] == word[i]
+i+=1
+prefix = prefix[:i]
+if prefix ==&quot;&quot;
+return &quot;&quot;
+return prefix
+
+Good luck!
+
+&quot;&quot;&quot;
+
+
+
+
+class Solution(object):
+  def longestCommonPrefix(self, strs):
+    if not strs:
+      return &quot;&quot;
+    prefix = strs[0]
+
+    for word in strs[1:]:
+      i = 0
+      while i &lt;len(prefix) and i &lt; len(word) and prefix[i]== word[i]:
+        i +=1
+      prefix = prefix[:i]
+      if prefix == &quot;&quot;:
+        return &quot;&quot;
+    return prefix</pre></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="complexity"><h2>Độ phức tạp — Complexity</h2><p>Time O(n·m), Space O(1)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="keywords"><h2>Keywords</h2><p class="kw">prefix, shrink, slicing</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

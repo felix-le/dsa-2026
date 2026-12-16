@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-nov-02-linkedlist.html
+
 November 2 2026
 #Linked List
 

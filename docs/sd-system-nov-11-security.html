@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 10 — Security</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Bài 10 — Security</h1><p>File gốc trong repo: <code>_2.system-design/system_nov_11_security.md</code></p>
+<div class="card"><h2>Security</h2>
+<h3>Communication between servers: TCP, UDP, HTTP, REST, RPC</h3>
+<p>Security: C I A</p>
+<ul>
+<li>Confidentiality: Only authorized parties can read the data.</li>
+<li>Integrity: data is not secretly altered in transit.</li>
+<li>Availability: system still answers while under attack.</li>
+</ul>
+<p>HTTP: every word in the request is readable by anyone standing in the middle of the connection.</p>
+<p>HTTPS: HTTP running over TLS - data encrypted before it leaves the machine.</p>
+<h4>TLS: Handshake:</h4>
+<ul>
+<li>Client send ClientHello + with cipher suites it supports. (cipher: An algorithm to encrypt)</li>
+<li>Server replies with a ServerHello and a certificate - with a trusted Certificate Authority (Confirm this is a real server)</li>
+<li>Two sides exchange keys and agree on a session key -&gt; use fast symmetric encryption (decrypt - encrypt)</li>
+</ul>
+<h3>Authentication vs Authorization - bcrypt and salt</h3>
+<ul>
+<li>Authentication - AuthN: who are you?</li>
+<li>Authorization - AuthZ: what are you allowed to do?</li>
+<li><strong>Password</strong> must never be stored as plain text in the DB. It is a hash of the password: a one-way function. One more thing, two users use the same password get the same hash, so hackers can hashes up in a rainbow table of millions of common passwords.</li>
+<li>bcrypt: fixes both problems. Each password is mixed with a random salt (a random string before hash) - different for every user. bcrypt also has a cost factor which raising the cost by one doubles the hashing time -&gt; computers get faster -&gt; raise the cost.</li>
+</ul>
+<ul>
+<li>Login successfully -&gt; server issues a session or a token for later requests. The token travel in a cookie marked HttpOnly (avoid JS read), only send via HTTPS, SameSite: stop sending cookies with request from other pages, plus limited on cross-site (# domains, pages). Role-based access control decides which resources that token may touch.</li>
+</ul>
+<h4>3. OAuth 2.0 - delegation without the password</h4>
+<p>OAuth 2.0 lets a third-party app access part of our data, within a narrow scope, without the password.</p>
+<h4>Roles:</h4>
+<ul>
+<li>Resource owner: us, the owner of the data</li>
+<li>Client - third party: Asking for access.</li>
+<li>Authorization server: where we login and consent. It holds the data.</li>
+</ul>
+<p>OAuth is authorization not authentication.</p>
+<h4>Authorization flow:</h4>
+<ul>
+<li>Client redirects you to the authorization server.</li>
+<li>login and consent to the requested scope (read-only)</li>
+<li>Authorization server returns an authorization code.</li>
+<li>Client exchanges that code with a code verifier for access token and a refresh token.</li>
+<li>Client calls the resource server with the access token.</li>
+<li>On expiry: use the refresh token to get a new access token - no need for the user to login again.</li>
+</ul>
+<p>The code is single-use and expires very quickly-&gt; intercepting it is hard to exploit.</p>
+<p>Mobile apps and single-page apps cannot keep a client secret because their code runs on the user&#x27;s machine.</p>
+<p>Never put an access token in a URL, because URLs end up in history logs.</p>
+<h3>4. SQL injection, XSS, CSRF</h3>
+<h4>SQL injection</h4>
+<ul>
+<li>SQL injection: Including a code in the request: When user input is concatenated straight into a SQL statement and becomes part of the statement. The hacker needs no password, only a string that changes the meaning of the query.</li>
+</ul>
+<pre>Query: &quot;SELECT * FROM users WHERE name = &#x27;&quot; + input + &quot;&#x27; AND password = &#x27;&quot; + pw + &quot;&#x27;&quot;
+
+Hacker input: &#x27; OR &#x27;1&#x27;=&#x27;1
+
+Result: SELECT * FROM users WHERE name = &#x27;&#x27; OR &#x27;1&#x27;=&#x27;1&#x27; AND password = &#x27;x&#x27;
+&#x27;1&#x27;=&#x27;1&#x27; is always true → logged in without a password.</pre>
+<ul>
+<li>How to fix?</li>
+</ul>
+<ul>
+<li>Parameterized query: prepared statement. The SQL is written in advance with placeholders -&gt; user data only fills data positions, never to be interpreted as SQL code.</li>
+</ul>
+<ul>
+<li>Add one more layer: The application&#x27;s database account gets only minimum privileges for reading and writing its own tables - no dropping at all.</li>
+</ul>
+<pre>Prepared statement: SELECT * FROM users WHERE name = ? AND password = ?</pre>
+<p>Hacker input &#x27; OR &#x27;1&#x27;=&#x27;1 fills the ? as plain data.</p>
+<p>It is matched literally as a name → no match → login fails.</p>
+<h4>Cross-site scripting</h4>
+<ul>
+<li>XSS: When an attacker&#x27;s code runs in the victim&#x27;s browser, under the name of a trusted site.</li>
+</ul>
+<ul>
+<li>Stored XSS saves the malicious code in the database and show it to everyone.</li>
+<li>Reflected XSS: Hides the code in a link.</li>
+<li>DOM-based XSS: Entirely on the client side.</li>
+</ul>
+<ul>
+<li>Defenses:</li>
+</ul>
+<ul>
+<li>escape data in the right context when rendering</li>
+<li>set a content security policy to restict foreign scripts</li>
+<li>Mark cookies HttpOnly -&gt; Malicious scripts cannot read the session cookie.</li>
+</ul>
+<h4>Cross-site request forgery (CSRF)</h4>
+<ul>
+<li>the attacker exploits the victim&#x27;s own browser. The browser automatically sends cookies with every request to that domain including requests started from a different site.</li>
+</ul>
+<ul>
+<li>Hidden form on a malicious page can send a money transfer using the victim&#x27;s logged in session.</li>
+</ul>
+<ul>
+<li>Defense: A secret CSRF token in every form, checked on the server, SameSite cookies, check the origin of the request.</li>
+</ul>
+<h3>5. Rate limiting</h3>
+<ul>
+<li>Capping: how many requests one client may send in a time window.</li>
+</ul>
+<ul>
+<li>Password brute force</li>
+<li>API scraping</li>
+<li>Denial of service</li>
+</ul>
+<ul>
+<li>Defense</li>
+</ul>
+<ul>
+<li>Fixed Window: window boundary - there are some window, one is 100 requests in 1 min, filled 1 window -&gt; countdown 1min -&gt; open new window.</li>
+<li>sliding Window: Smoother, counts over a moving time range. Check every latest 60 seconds.</li>
+<li>Token Bucket: allows short, controlled bursts - good for APIs used by real users. USERS Will have a token number. After using, it will restore with a &quot;r&quot; speed -&gt; use faster -&gt; wait longer.</li>
+<li>Leaky bucket: give a number of token -&gt; request limited.</li>
+</ul>
+<h4>Where will we set the limit:</h4>
+<ul>
+<li>API Gateway</li>
+<li>Load Balancer</li>
+<li>The counters in Redis with a TTL</li>
+<li>Always return 429 too many requests with a retry-after header.</li>
+<li>Limit by: IP for public APIs, by user for logged in APIs, by API key for partners.</li>
+</ul>
+<p><strong>Recap</strong>:</p>
+<p>Who attacks, how and which layer stops them?</p>
+<p>PKCE (Proof Key for Code Exchange) protects the OAuth authorization code flow: the client sends a hash of a secret, the code_challenge, with the authorization request, and later proves it holds the original secret, the code_verifier, when exchanging the code — so a stolen code alone is useless.&quot;</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

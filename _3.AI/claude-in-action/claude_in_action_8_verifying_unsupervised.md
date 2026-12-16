@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-8-verifying-unsupervised.html
+
 # Verifying Unsupervised Runs
 
 ## 1. The Big Idea

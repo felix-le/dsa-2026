@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimation Practice (Nov 28)</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Estimation Practice (Nov 28)</h1><p>File gốc trong repo: <code>_2.system-design/system_nov_28_practice.md</code></p>
+<div class="card"><h2>Photo-Sharing App Storage Estimation</h2>
+<h3>Problem</h3>
+<p>A photo-sharing app has 10 million daily active users. Each user uploads 2 photos per day, and each photo is 200 KB. Estimate the average upload QPS and the storage required per day and per year.</p>
+<h3>Given</h3>
+<ul>
+<li>Daily active users (DAU): <code>10 × 10⁶ users</code></li>
+<li>Photos uploaded per user per day: <code>2</code></li>
+<li>Size per photo: <code>200 KB</code></li>
+<li>A day has <code>86,400</code> seconds; for system-design estimation, round this to <code>100,000</code> seconds.</li>
+</ul>
+<h3>Solution</h3>
+<h4>Photos uploaded per day</h4>
+<pre>10 × 10⁶ users × 2 photos/user/day = 20 × 10⁶ photos/day</pre>
+<p>The app receives about <strong>20 million photo uploads per day</strong>.</p>
+<h4>Average upload QPS</h4>
+<p>Using the rounded estimate of <code>100,000</code> seconds per day:</p>
+<pre>20 × 10⁶ photos/day ÷ 100,000 seconds/day ≈ 200 photos/second</pre>
+<p>The estimated average upload rate is <strong>about 200 QPS</strong>.</p>
+<h4>Storage per day</h4>
+<pre>20 × 10⁶ photos/day × 200 KB/photo
+= 4 × 10⁹ KB/day
+= 4 TB/day</pre>
+<p>The app needs approximately <strong>4 TB of storage per day</strong>.</p>
+<h4>Storage per year</h4>
+<pre>4 TB/day × 365 days/year
+= 1,460 TB/year
+≈ 1.46 PB/year</pre>
+<p>The app needs approximately <strong>1.46 PB of storage per year</strong>.</p>
+<p>&gt; These estimates use decimal storage units and count original photos only. They do not include replicas, thumbnails, metadata, or other storage overhead.</p>
+<p>&lt;!--</p>
+<h2>Original version</h2>
+<h2>Problem</h2>
+<p>The same photo-sharing app has 10 million daily active users. Each user uploads 2 photos per day, and each photo is 200 KB. Calculate the storage needed per day and per year.</p>
+<h3>Given:</h3>
+<p>DAU: 10 * 10^6</p>
+<p>Write QPS</p>
+<p>2 Photos per day</p>
+<p>1 photo = 200kb</p>
+<p>1 day = 86.400 seconds = 100.000 (10^5)</p>
+<h3>Requirements:</h3>
+<p>storage per day?</p>
+<p>storage per year?</p>
+<h4>Solution:</h4>
+<p>Total photo upload per user = 10 * 10^6 * 2 = 20 * 10^6</p>
+<p>Storage</p>
+<pre>storage per day = total uploaded photos per day * size of 1 photo
+
+20 * 10^6 * 200 = 40 * 10^7 kB = 40 * 10 Gb per day
+
+storage per year:
+
+40 * 10  * 365</pre>
+<p>--&gt;</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-nov-11-security.html
+
 # Security
 
 ## Communication between servers: TCP, UDP, HTTP, REST, RPC

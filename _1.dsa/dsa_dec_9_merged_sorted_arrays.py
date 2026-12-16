@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-dec-9-merged-sorted-arrays.html
 """
 You are given two integer arrays nums1 and nums2, sorted in non-decreasing order, and two integers m and n, representing the number of elements in nums1 and nums2 respectively.
 

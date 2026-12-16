@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 14 — Design Twitter</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Bài 14 — Design Twitter</h1><p>File gốc trong repo: <code>_2.system-design/design_twitter.md</code></p>
+<div class="card"><h2>Lesson 14 — Design Twitter (System Design)</h2>
+<p>You design it yourself.</p>
+<p>The assistant plays the interviewer.</p>
+<p>We follow the process from Lesson 12 — The Design Process:</p>
+<ul>
+<li><strong>Clarify requirements</strong></li>
+</ul>
+<ul>
+<li><strong>Estimate scale + API</strong></li>
+</ul>
+<ul>
+<li><strong>High-level design</strong></li>
+</ul>
+<ul>
+<li><strong>Deep dive &amp; trade-offs</strong></li>
+</ul>
+<h3>Step 1 — Clarify requirements</h3>
+<p>Your job in this step is simple:</p>
+<p>answer 4 questions to lock the scope.</p>
+<p>No system drawing yet.</p>
+<h4>Question 1 — Core features</h4>
+<p>Which features are a must-have?</p>
+<p>Answer — keep only 3 features:</p>
+<ul>
+<li><strong>post a tweet</strong></li>
+</ul>
+<ul>
+<li><strong>follow a user</strong></li>
+</ul>
+<ul>
+<li><strong>home timeline</strong>:</li>
+</ul>
+<p>see tweets from people you follow</p>
+<p>Out of scope:</p>
+<ul>
+<li><strong>like</strong></li>
+</ul>
+<ul>
+<li><strong>retweet</strong></li>
+</ul>
+<ul>
+<li><strong>search</strong></li>
+</ul>
+<ul>
+<li><strong>direct message</strong></li>
+</ul>
+<p>Reason: an interview is only about 45 minutes.</p>
+<p>If you take every feature,</p>
+<p>you run out of time for the hardest part:</p>
+<p>the <strong>home timeline</strong>.</p>
+<h4>Question 2 — Scale</h4>
+<p>How big is the system?</p>
+<p>Answer:</p>
+<ul>
+<li><strong>DAU (Daily Active Users)</strong>: 100 million</li>
+</ul>
+<ul>
+<li>Each user posts <strong>2 tweets per day</strong> on average.</li>
+</ul>
+<ul>
+<li>Total tweets per day:</li>
+</ul>
+<p>100 million × 2 = <strong>200 million tweets/day</strong></p>
+<h4>Question 3 — Read vs write</h4>
+<p>Do users read the timeline more,</p>
+<p>or write tweets more?</p>
+<p>Answer: <strong>read-heavy</strong> (reading is much bigger than writing).</p>
+<ul>
+<li>Each user loads the home timeline</li>
+</ul>
+<p>about <strong>10 times per day</strong>.</p>
+<ul>
+<li>Timeline loads per day:</li>
+</ul>
+<p>100 million × 10 = <strong>1 billion loads/day</strong></p>
+<ul>
+<li>Each load shows about <strong>20 tweets</strong>.</li>
+</ul>
+<ul>
+<li>Tweet views per day:</li>
+</ul>
+<p>1 billion × 20 = <strong>20 billion views/day</strong></p>
+<ul>
+<li>Writes per day: <strong>200 million tweets/day</strong></li>
+</ul>
+<ul>
+<li><strong>Ratio</strong> read:write ≈ <strong>100:1</strong></li>
+</ul>
+<h4>Question 4 — Tweet content</h4>
+<p>Text only, max 280 characters,</p>
+<p>or media (photos/videos) too?</p>
+<p>Answer: <strong>text only</strong>, max <strong>280 characters</strong>.</p>
+<p>Media is out of scope for this design.</p>
+<p>If we add media later,</p>
+<p>we would need object storage + CDN for the files.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code in Action</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Claude Code in Action</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_1_steering_long_session.md</code></p>
+<div class="card"><h2>Claude Code in Action</h2>
+<h3>1. Steering Long Sessions</h3>
+<h4>Scope the Work First with Plan Mode</h4>
+<ul>
+<li>Lay out a plan.</li>
+<li>Read the code without editing it.</li>
+<li>Create a plan to review.</li>
+<li>Read the plan carefully.</li>
+<li>Check if something is off or missing.</li>
+<li>Ask Claude to add what is needed.</li>
+</ul>
+<h4>While Claude Works</h4>
+<h4>1. <code>Compact</code></h4>
+<p>Summarize the conversation and create a new context window, then check all the information.</p>
+<ul>
+<li>Run <code>/compact</code> with instructions on how to summarize.</li>
+<li><strong>Example:</strong></li>
+<li><code>/compact Focus on the --version flag implementation</code></li>
+<li><code>/compact</code> creates a context window with the main outlines in a summary.</li>
+<li>For more detail, use:</li>
+<li><code>/compact Focus on the API integration in the frontend</code></li>
+</ul>
+<h4>2. Rewind</h4>
+<p>Load a save. There are two ways to create a checkpoint:</p>
+<ul>
+<li><strong>Auto-save:</strong> Every time you send a prompt, it saves.</li>
+<li><strong>Manual:</strong> Use Git.</li>
+</ul>
+<p><strong>Menu options:</strong></p>
+<ul>
+<li><strong>Restore code and conversation:</strong> Roll back both together.</li>
+<li><strong>Restore conversation:</strong> Restore only the chat.</li>
+<li><strong>Restore code:</strong> Restore the files.</li>
+<li><strong>Summarize from here:</strong> Summarize everything after the checkpoint until now, when you want to create a side chat.</li>
+<li><strong>Summarize up to here:</strong> Summarize everything before the checkpoint, when you want to compress a long setup phase but keep the implementation parts intact.</li>
+</ul>
+<h4>3. Goal</h4>
+<p>The goal sets a completion condition. Define what &quot;done&quot; means.</p>
+<p>&gt; Specific, measurable, and clear.</p>
+<p><code>/goal All tests in src/billing pass, and the type checker reports zero errors</code></p>
+<p><strong>Everything should be based on output.</strong></p>
+<p>To cancel: <code>/goal clear</code></p>
+<h4>4. Loop</h4>
+<p>Repeat actions at an interval between turns, either fixed or self-paced.</p>
+<p>&gt; Use this when doing something external, such as CI, deployment, or state changes.</p>
+<p><strong>Stop:</strong> Press <code>Escape</code> while it waits for the next turn. A loop on a fixed interval keeps running until you ask Claude to cancel it or seven days pass.</p>
+<h4>5. Run Parallel Work with Worktrees</h4>
+<ul>
+<li>The steering metaphor is only one at a time.</li>
+<li>When we have multiple agents on the same codebase, we should use worktrees.</li>
+<li>When a session exits, a clean worktree is automatically removed.</li>
+<li>Location: <code>root (repo) -&gt; .worktreeinclude</code></li>
+</ul>
+<p>So, <code>.worktreeinclude</code> will create multiple versions of the source tree. We do not need to worry about conflicts because they will be removed after finishing.</p>
+<p>All versions will have the same <code>.gitignore</code> file, so <code>.env</code> will not be pushed.</p>
+<h3>Summary</h3>
+<ul>
+<li>Scope the work and steer it.</li>
+<li>Compact with a summary.</li>
+<li>Rewind when needed.</li>
+<li>Set specific goals (identify when it is done).</li>
+<li>Run parallel work with worktrees.</li>
+</ul>
+<p>&gt; Rewinding restores the code, the conversation, or both to an earlier checkpoint that Claude Code creates at each prompt.</p>
+<p>&gt;</p>
+<p>&gt; Anything you write after /compact tells Claude what the summary must keep, so follow the command with a short instruction naming the work that still matters.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

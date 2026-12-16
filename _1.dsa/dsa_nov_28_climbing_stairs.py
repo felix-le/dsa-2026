@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-nov-28-climbing-stairs.html
 """
 You are climbing a staircase. It takes n steps to reach the top.
 

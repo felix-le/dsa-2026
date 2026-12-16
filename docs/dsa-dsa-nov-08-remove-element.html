@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#27 Remove Element</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>#27 Remove Element</h1><p>Link gốc LeetCode: <a href="https://leetcode.com/problems/remove-element/" target="_blank">remove-element</a></p>
+<div class="card"><h2>Mục lục</h2><ul><li><a href="#method">Phương pháp</a></li><li><a href="#idea">Ý tưởng</a></li><li><a href="#code">Code của bạn</a></li><li><a href="#complexity">Độ phức tạp</a></li><li><a href="#keywords">Keywords</a></li></ul></div>
+<div class="card" id="method"><h2>Phương pháp — Method</h2><p class="method">Two Pointers, Write Pointer k (con trỏ ghi)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="idea"><h2>Ý tưởng — Idea</h2><p>k là vị trí ghi tiếp theo. Quét từng phần tử, phần tử nào khác val thì ghi vào nums[k] và k tăng 1. Trả về k.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="code"><h2>Code của bạn — Your solution</h2><p>File gốc trong repo: <code>_1.dsa/dsa_nov_08_remove_element.py</code></p><pre>&quot;&quot;&quot;
+27. Remove Element
+Given an integer array nums and an integer val, remove all occurrences of val in-place. The order of the elements may be changed. Then return the number of elements in nums which are not equal to val.
+Consider the number of elements in nums which are not equal to val to be k, to get accepted, you need to do the following things:
+Change the array nums such that the first k elements of nums contain the elements which are not equal to val. The remaining elements of nums are not important as well as the size of nums.
+Return k.
+Custom Judge:
+The judge will test your solution with the following code:
+int[] nums = [...]; // Input array
+int val = ...; // Value to remove
+int[] expectedNums = [...]; // The expected answer with correct length.
+                            // It is sorted with no values equaling val.
+
+int k = removeElement(nums, val); // Calls your implementation
+
+assert k == expectedNums.length;
+sort(nums, 0, k); // Sort the first k elements of nums
+for (int i = 0; i &lt; actualLength; i++) {
+    assert nums[i] == expectedNums[i];
+}
+If all assertions pass, then your solution will be accepted.
+Example 1:
+Input: nums = [3,2,2,3], val = 3
+Output: 2, nums = [2,2,_,_]
+Explanation: Your function should return k = 2, with the first two elements of nums being 2.
+Example 2:
+Input: nums = [0,1,2,2,3,0,4,2], val = 2
+Output: 5, nums = [0,1,3,0,4,_,_,_]
+Explanation: Your function should return k = 5, with the first five elements of nums containing 0, 1, 3, 0, and 4. Note that the five elements can be returned in any order.
+Constraints:
+0 &lt;= nums.length &lt;= 100
+0 &lt;= nums[i] &lt;= 50
+0 &lt;= val &lt;= 100
+Link:
+&quot;&quot;&quot;
+def removeElement(nums, val):
+    k = 0
+    for i in range(len(nums)):
+        if nums[i] != val:
+            nums[k] = nums[i]
+            k += 1
+    return k
+</pre></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="complexity"><h2>Độ phức tạp — Complexity</h2><p>Time O(n), Space O(1)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="keywords"><h2>Keywords</h2><p class="kw">two pointers, in-place, write pointer</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

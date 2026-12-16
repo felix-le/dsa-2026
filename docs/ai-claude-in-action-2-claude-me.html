@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A `CLAUDE.md` That Follows</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>A `CLAUDE.md` That Follows</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_2_claude.me.md</code></p>
+<div class="card"><h2>A <code>CLAUDE.md</code> That Follows</h2>
+<h3>1. <code>CLAUDE.md</code> Rules</h3>
+<p>There are two types of rules: guidance and hard rules that must never be crossed.</p>
+<p>You can write a rule such as &quot;Never push to main&quot; in <code>CLAUDE.md</code>, but sometimes Claude may still do it. Therefore, you need a hard rule.</p>
+<p><strong>Hooks</strong> belong in a <code>PreToolUse</code> hook. Claude reads the hook before letting an action proceed, and it can block actions that we want to stop.</p>
+<h3>2. Locations</h3>
+<ul>
+<li><strong>Managed policy:</strong> Organization-level rules shared across teams.</li>
+<li><strong>User:</strong> Personal preferences shared across projects.</li>
+<li><strong>Project:</strong> Rules shared with the team and checked into the repository.</li>
+<li><strong>Local:</strong> Rules ignored by Git and used for personal notes in one repository only.</li>
+</ul>
+<p>&gt; <code>Managed policy &gt; Local &gt; Project &gt; User</code></p>
+<pre>Question: Which package manager should Claude use?
+
+Managed: Only use npm.
+Local: Use pnpm. // CLAUDE.local.md in your repo; do not push to GitHub. It is only for this repo.
+Project: Use yarn.
+User: Use bun. // ~/.claude/CLAUDE.md on your computer for all projects.
+
+Who wins?
+
+Managed → Claude uses npm. Local, Project, and User are all overridden.</pre>
+<h4>When to Use Each Location</h4>
+<ul>
+<li><strong>Managed policy:</strong> Use for rules that must apply to every project and every team member.</li>
+<li><strong>Local:</strong> Use for private, repository-specific rules that should not be pushed.</li>
+<li><strong>Project:</strong> Use for team conventions that should be version-controlled and shared.</li>
+<li><strong>User:</strong> Use for personal preferences that should apply across all projects.</li>
+</ul>
+<h4>When Rules Conflict</h4>
+<p>When multiple rule files define different behavior, the rule with the higher priority wins:</p>
+<ul>
+<li>Managed policy</li>
+<li>Local</li>
+<li>Project</li>
+<li>User</li>
+</ul>
+<p>Keep rules at the narrowest appropriate scope. Use a higher-priority scope only when the rule must override a broader project or user preference.</p>
+<h3>3. Split Up a Big File with Imports</h3>
+<p>Organize a large file with imports:</p>
+<pre>@.claude/conventions/code-style.md
+@.claude/conventions/testing.md
+@.claude/conventions/workflow.md</pre>
+<h3>4. Hooks in Practice</h3>
+<p>Use a <code>PreToolUse</code> hook for rules that must be enforced before an action runs.</p>
+<p>For example, a hook can inspect a command and block it when it contains a dangerous action such as deleting the repository or pushing directly to <code>main</code>.</p>
+<p>This is stronger than writing &quot;Never do this&quot; in <code>CLAUDE.md</code>, because the hook can prevent the action instead of only describing the rule.</p>
+<h3>5. Phrasing</h3>
+<ul>
+<li>Be specific and checkable.</li>
+</ul>
+<p>&gt; <code>Put new API routes in src/api/handlers, one per file</code></p>
+<ul>
+<li>Name the replacement.</li>
+</ul>
+<p>&gt; <code>Use named exports, not default exports.</code></p>
+<ul>
+<li>Word it plainly instead of shouting.</li>
+</ul>
+<p>&gt; <code>Rule can&#x27;t bend -&gt; make it a hook. Claude gets lost -&gt; make the file shorter.</code></p>
+<ul>
+<li>Keep the file under revision.</li>
+</ul>
+<p>&gt; <code>Update CLAUDE.md every time you have issues -&gt; let Claude fix it.</code></p>
+<p>&gt; Move hard rules to hooks, where they&#x27;re actually enforced.</p>
+<p>&gt; Organize long files with imports (just remember they don&#x27;t reduce context).</p>
+<p>&gt; Make every rule specific and checkable, and name the replacement.</p>
+<p>&gt; Word rules plainly instead of adding emphasis.</p>
+<p>&gt; Keep revising the file whenever Claude gets something wrong.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

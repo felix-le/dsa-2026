@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-9-plugins.html
+
 # Plugins
 
 ## 1. What Is a Plugin?

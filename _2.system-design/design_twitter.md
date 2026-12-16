@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-design-twitter.html
+
 # Lesson 14 — Design Twitter (System Design)
 
 You design it yourself.

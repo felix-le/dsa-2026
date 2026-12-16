@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/design_youtube.html
+
 # Lesson 15 — Design YouTube (System Design)
 
 We follow the 4-step process

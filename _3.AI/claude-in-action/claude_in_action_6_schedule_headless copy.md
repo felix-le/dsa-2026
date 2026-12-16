@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-6-schedule-headless-copy.html
+
 # Scheduled Tasks and Headless Mode
 
 ## 1. Cloud Scheduled Tasks

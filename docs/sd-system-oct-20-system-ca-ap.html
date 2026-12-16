@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 2 — Availability vs Consistency, CAP</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Bài 2 — Availability vs Consistency, CAP</h1><p>File gốc trong repo: <code>_2.system-design/system_oct_20_system_CA_AP.md</code></p>
+<div class="card"><p>Availability vs consistency, CAP theorem</p>
+<p>In a distributed system, you can only support two of three guarantees: Availability, consistency, and partition tolerance.</p>
+<ul>
+<li><strong>Consistency</strong>: every read receives the most recent write or an error. It means all data will be the newest version, or errors will be returned if the system cannot guarantee that. Never return previous versions of data.</li>
+</ul>
+<ul>
+<li><strong>Availability</strong>: every request receives a response, without guarantee that it contains the most recent version. It means the system will always respond to requests, however, the data returned may not be the most up-to-date version. The system prioritizes responsiveness over accuracy.</li>
+</ul>
+<ul>
+<li><strong>Partition Tolerance</strong>: The system continues to operate despite network failures or nodes splitting apart. For example, if a internal network partition occurs, the system can still provide some level of service.</li>
+</ul>
+<p><strong>CP vs AP:</strong></p>
+<p>CP: consistency and partition tolerance: whenever network partitions occur, the system will respond with an error rather than return a potentially inconsistent response. For example, bank industry systems, where it is critical to maintain accurate account balances.</p>
+<p>CAP Theorem — Quick Quiz</p>
+<ul>
+<li>What is a network partition?</li>
+</ul>
+<p>A. The server is too slow</p>
+<p>B. Two servers cannot talk to each other</p>
+<p>C. The database is full</p>
+<p>D. Too many users log in</p>
+<ul>
+<li>During a partition, a CP system will:</li>
+</ul>
+<p>A. Always answer with old data</p>
+<p>B. Return an error or time out instead of giving wrong data</p>
+<p>C. Delete the data</p>
+<p>D. Turn off partition tolerance</p>
+<ul>
+<li>During a partition, an AP system will:</li>
+</ul>
+<p>A. Always answer, even if the data is not the latest</p>
+<p>B. Never answer any request</p>
+<p>C. Wait forever for the other server</p>
+<p>D. Only accept new users</p>
+<ul>
+<li>A bank account balance should be:</li>
+</ul>
+<p>A. AP</p>
+<p>B. CP</p>
+<ul>
+<li>A social media like count should be:</li>
+</ul>
+<p>A. AP</p>
+<p>B. CP</p>
+<p>1B, 2B, 3A, 4B, 5A</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

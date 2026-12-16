@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#94 Binary Tree Inorder Traversal</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>#94 Binary Tree Inorder Traversal</h1><p>Link gốc LeetCode: <a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" target="_blank">binary-tree-inorder-traversal</a></p>
+<div class="card"><h2>Mục lục</h2><ul><li><a href="#method">Phương pháp</a></li><li><a href="#idea">Ý tưởng</a></li><li><a href="#code">Code của bạn</a></li><li><a href="#complexity">Độ phức tạp</a></li><li><a href="#keywords">Keywords</a></li></ul></div>
+<div class="card" id="method"><h2>Phương pháp — Method</h2><p class="method">DFS — Inorder Traversal (duyệt giữa: trái → gốc → phải)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="idea"><h2>Ý tưởng — Idea</h2><p>Hàm dfs đệ quy: node rỗng thì dừng, duyệt cây con trái, ghi giá trị node, duyệt cây con phải. Result list nằm ngoài hàm dfs.</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="code"><h2>Code của bạn — Your solution</h2><p>File gốc trong repo: <code>_1.dsa/dsa_dec_13_Binary_tree_inorder.py</code></p><pre>&quot;&quot;&quot;94. Binary Tree Inorder Traversal
+Given the root of a binary tree, return the inorder traversal of its nodes&#x27; values.
+Example 1:
+
+Input: root = [1,null,2,3]
+
+Output: [1,3,2]
+
+Explanation:
+Example 2:
+Input: root = [1,2,3,4,5,null,8,null,null,6,7,9]
+
+Output: [4,2,6,5,7,1,3,9,8]
+
+Explanation:
+
+Example 3:
+
+Input: root = []
+
+Output: []
+
+Example 4:
+
+Input: root = [1]
+
+Output: [1]
+Constraints:
+
+The number of nodes in the tree is in the range [0, 100].
+-100 &lt;= Node.val &lt;= 100
+ &quot;&quot;&quot;
+
+class Solution(object):
+    def inorderTraversal(self, root):
+        result =[]
+        def dfs(node):
+            if node is None:
+                return
+            dfs(node.left)
+            result.append(node.val)
+            dfs(node.right)
+        dfs(root)
+        return result
+</pre></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="complexity"><h2>Độ phức tạp — Complexity</h2><p>Time O(n), Space O(h)</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+<div class="card" id="keywords"><h2>Keywords</h2><p class="kw">binary tree, DFS, inorder, recursion</p></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

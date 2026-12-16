@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-nov-09-practice.html
 """
 Count Occurrences of a Substring
 Given two strings haystack and needle, return the number of times needle occurs 

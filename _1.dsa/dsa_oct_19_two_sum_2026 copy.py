@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-oct-19-two-sum-2026-copy.html
 #you are given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
 
 # You may assume that each input would have exactly one solution, and you may not use the same element twice.

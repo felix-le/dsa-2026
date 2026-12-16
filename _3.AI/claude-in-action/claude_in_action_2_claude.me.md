@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-2-claude-me.html
+
 # A `CLAUDE.md` That Follows
 
 ## 1. `CLAUDE.md` Rules

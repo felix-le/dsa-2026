@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-nov-07-communication.html
+
 # Lesson 9 Communication: how services talk to each other
 
 How do services talk to each other?

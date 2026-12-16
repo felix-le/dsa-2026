@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hooks</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Hooks</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_5_hook.md</code></p>
+<div class="card"><h2>Hooks</h2>
+<p>Claude &gt; Read hook &gt; do something</p>
+<p>-&gt; It will never do over rules from hooks</p>
+<p>There are some hooks we need to know:</p>
+<ul>
+<li>PreToolUse: fires before a tool call.</li>
+<li>PostToolUse: fires after a successful tool call (auto-formatting)</li>
+<li>Stop fires when Claude wants to end its turn. Combine with SubagentStop when a sub-agent finishes. Use it to make sure job is DONE BY OUR Difination.</li>
+<li>PreCompact and Post compact: fire before and after compaction.</li>
+<li>InstructionsLoaded fires when a CLAUDE.md or rule file loads. Put Claude into a context.</li>
+<li>SessinStart: fires at the start and primes the environment. Use <code>startup</code> source if you only want it on fresh starts.</li>
+</ul>
+<h3>1. PreToolUse: returning a decision as JSON</h3>
+<p>It can stop/block a tool call before it runs.</p>
+<p><code>permissionDecision</code> has three common values:</p>
+<ul>
+<li><code>allow</code></li>
+<li><code>deny</code></li>
+<li><code>ask</code></li>
+<li><code>defer</code> (rarely use it for non-interactive -<code>p</code> run, pause then resume)</li>
+</ul>
+<h4>1.1 One Context, Three Decisions</h4>
+<p><strong>Context:</strong> Claude wants to run:</p>
+<pre>git push origin main</pre>
+<p>The hook can return three different decisions:</p>
+<p><strong>1. Allow — run the command immediately</strong></p>
+<pre>{
+  &quot;hookSpecificOutput&quot;: {
+    &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+    &quot;permissionDecision&quot;: &quot;allow&quot;
+  }
+}</pre>
+<p><strong>2. Ask — pause and ask the user first</strong></p>
+<pre>{
+  &quot;hookSpecificOutput&quot;: {
+    &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+    &quot;permissionDecision&quot;: &quot;ask&quot;,
+    &quot;permissionDecisionReason&quot;: &quot;Confirm before pushing to main.&quot;
+  }
+}</pre>
+<p><strong>3. Deny — block the command</strong></p>
+<pre>{
+  &quot;hookSpecificOutput&quot;: {
+    &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+    &quot;permissionDecision&quot;: &quot;deny&quot;,
+    &quot;permissionDecisionReason&quot;: &quot;Don&#x27;t push to main. Open a pull request instead.&quot;
+  }
+}</pre>
+<p>The same command is used in all three cases; only the hook&#x27;s decision changes.</p>
+<p><code>allow</code> or <code>ask</code> with <code>updatedInput</code></p>
+<pre>{
+  &quot;hookSpecificOutput&quot;: {
+    &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+    &quot;permissionDecision&quot;: &quot;ask&quot;,
+    &quot;updatedInput&quot;: {
+      &quot;command&quot;: &quot;...&quot;
+    }
+  }
+}</pre>
+<p>IMPORTANT: There are some notices:</p>
+<ul>
+<li><strong>redact a secret and still let it run</strong></li>
+</ul>
+<p>Instead of denying whole command, hook will replace the command</p>
+<p>Example: replace key by REDACTED:</p>
+<p>Original:</p>
+<pre>curl -H &quot;Authorization: sk_live_abc123&quot; https://api.stripe.com/...</pre>
+<p>Hook Replace:</p>
+<pre>curl -H &quot;Authorization: REDACTED&quot; https://api.stripe.com/...</pre>
+<ul>
+<li><code>updatedInput</code></li>
+</ul>
+<p>original data:</p>
+<pre>{
+  &quot;command&quot;: &quot;curl -H &#x27;Authorization: sk_live_abc123&#x27; ...&quot;,
+  &quot;description&quot;: &quot;Call Stripe API&quot;,
+  &quot;timeout&quot;: 60000
+}</pre>
+<p>&gt; <code>updatedInput</code> edits all object</p>
+<p>So, we need to combine all edit parts also others</p>
+<p>Wrong: -&gt; lose timeout and description</p>
+<pre>&quot;updatedInput&quot;: {
+  &quot;command&quot;: &quot;curl -H &#x27;Authorization: REDACTED&#x27; ...&quot;
+}</pre>
+<p>RIGHT:</p>
+<pre>&quot;updatedInput&quot;: {
+  &quot;command&quot;: &quot;curl -H &#x27;Authorization: REDACTED&#x27; ...&quot;,
+  &quot;description&quot;: &quot;Call Stripe API&quot;,
+  &quot;timeout&quot;: 60000
+}</pre>
+<p>-&gt; Script to run:</p>
+<pre>updatedInput: (.tool_input | .command |= gsub(&quot;sk_live_\\w+&quot;; &quot;REDACTED&quot;))</pre>
+<h3>2. Exit Codes for Hooks That Do Not Return JSON</h3>
+<p>The hook&#x27;s exit code controls what happens to the tool call:</p>
+<table><tr><th>Exit code</th><th>Hook result</th><th>Does <code>git push origin main</code> run?</th></tr><tr><td><code>0</code></td><td>Success</td><td>Yes</td></tr><tr><td><code>2</code></td><td>Blocking error</td><td>No</td></tr><tr><td>Any other code, such as <code>1</code></td><td>Non-blocking error</td><td>Yes</td></tr></table>
+<p>For most hook events, plain text written to <code>stdout</code> is ignored. Error text</p>
+<p>written to <code>stderr</code> is sent back to Claude for exit code <code>2</code>; for other</p>
+<p>non-zero codes, it is logged and Claude continues. <code>SessionStart</code>,</p>
+<p><code>UserPromptSubmit</code>, and <code>UserPromptExpansion</code> can use plain text as context.</p>
+<h4>2.1 One Context, Three Exit Results</h4>
+<p><strong>One context:</strong> Claude wants to run:</p>
+<pre>git push origin main</pre>
+<p>The following are three alternative versions of the same file:</p>
+<p><code>.claude/hooks/pre-tool-use.sh</code>.</p>
+<p>The filename is not fixed; the hook configuration defines the path. Only one</p>
+<p>case would be used in the file at a time.</p>
+<p><strong>Case 1: Allow the command</strong></p>
+<pre># .claude/hooks/pre-tool-use.sh
+if [[ &quot;$COMMAND&quot; == &quot;git push origin main&quot; ]]; then
+    echo &quot;Command allowed.&quot;
+    exit 0  # Success: Claude continues.
+fi</pre>
+<p>Hook output:</p>
+<pre>Command allowed.</pre>
+<p>Result: Claude continues, so the push runs and can reach <code>main</code>.</p>
+<p><strong>Case 2: Block the command</strong></p>
+<pre># .claude/hooks/pre-tool-use.sh
+if [[ &quot;$COMMAND&quot; == &quot;git push origin main&quot; ]]; then
+    echo &quot;Blocked: open a pull request instead.&quot; &gt;&amp;2
+    exit 2  # Blocking error: Claude stops.
+fi</pre>
+<p>Hook output:</p>
+<pre>Blocked: open a pull request instead.</pre>
+<p>Result: Claude stops, so the push does not run.</p>
+<p><strong>Case 3: Report a non-blocking error</strong></p>
+<pre># .claude/hooks/pre-tool-use.sh
+if [[ &quot;$COMMAND&quot; == &quot;git push origin main&quot; ]]; then
+    echo &quot;Warning: the branch was not checked.&quot; &gt;&amp;2
+    exit 1  # Non-blocking error: Claude continues.
+fi</pre>
+<p>Hook output:</p>
+<pre>Warning: the branch was not checked.</pre>
+<p>Result: Claude continues, so the push can still run and reach <code>main</code>.</p>
+<h4>2.2 A Real Guardrail: Redact Instead of Block</h4>
+<p>We have a hook PreToolUse for Bash. we will:</p>
+<ul>
+<li>Register the file in setting with path <code>.claude/settings.json</code> -&gt; push it to our team:</li>
+</ul>
+<pre>{
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Bash&quot;,
+        &quot;hooks&quot;: [
+          {
+            &quot;type&quot;: &quot;command&quot;,
+            &quot;if&quot;: &quot;Bash(curl *)&quot;, // field on the hook can narrow it to a specific command
+            &quot;command&quot;: &quot;${CLAUDE_PROJECT_DIR}/.claude/hooks/redact-secrets.sh&quot; // run this command
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+<ul>
+<li>matcher: Bash (environment) / tool</li>
+<li>This will deny by default but we have <code>command</code> run in <code>.claude/hooks/redact-secrets.sh</code> to fix by replacing secret:</li>
+</ul>
+<p><code>.claude/hooks/redact-secrets.sh</code> content:</p>
+<pre>jq &#x27;if (.tool_input.command // &quot;&quot; | test(&quot;sk_live_\\w+&quot;)) then {
+  hookSpecificOutput: {
+    hookEventName: &quot;PreToolUse&quot;,
+    permissionDecision: &quot;ask&quot;,
+    permissionDecisionReason: &quot;Replaced a live key with a placeholder&quot;,
+    updatedInput: (.tool_input | .command |= gsub(&quot;sk_live_\\w+&quot;; &quot;REDACTED&quot;))
+  }
+} else empty end&#x27;</pre>
+<p>exmplain:</p>
+<p>.tool*input.command // &quot;&quot;: get command Claude wanna run or &quot;&quot; for no showing err</p>
+<p>test(&quot;sk_live*\\w+&quot;): check the format command <code>sk_live_</code></p>
+<p>permissionDecision: &quot;ask&quot; -&gt; ask before running</p>
+<p>permissionDecisionReason: reason to show this</p>
+<p>updatedInput: keep all command <code>tool_input</code> bur replace <code>key</code> by <code>REDACTED</code></p>
+<p>&gt; Notice: we might need to install <code>jq</code> (JSON request)</p>
+<p>&gt;</p>
+<p>&gt; ```bashbrew install jq        # Mac</p>
+<p>&gt; sudo apt install jq    # Ubuntu/Linux</p>
+<p>&gt; ```</p>
+<p>&gt;</p>
+<p>&gt; and provide permission by <code>chmod +x</code></p>
+<p>&gt;</p>
+<p>&gt; ```</p>
+<p>&gt; <code>chmod +x .claude/hooks/redact-secrets.sh</code></p>
+<p>&gt; ```</p>
+<h4>2.3 Preserving State Across a Compact</h4>
+<p>this hook for combining <code>SessionStart</code> with matcher <code>compact</code> run after compress:</p>
+<pre>{
+  &quot;hooks&quot;: {
+    &quot;SessionStart&quot;: [
+      {
+        &quot;matcher&quot;: &quot;compact&quot;,
+        &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;git status --short&quot; }]
+      }
+    ]
+  }
+}</pre>
+<p>example:</p>
+<pre>M  src/api/payment.ts
+M  src/components/Checkout.tsx
+?? src/utils/currency.ts</pre></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

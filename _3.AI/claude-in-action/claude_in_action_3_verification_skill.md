@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-3-verification-skill.html
+
 # Verification Skill
 
 ## 1. What a Verification Skill Does

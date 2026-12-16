@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/ai-claude-in-action-4-permission-mode.html
+
 # Permission Modes
 
 Claude Code has six permission modes:

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheduled Tasks and Headless Mode</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>Scheduled Tasks and Headless Mode</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_6_schedule_headless copy.md</code></p>
+<div class="card"><h2>Scheduled Tasks and Headless Mode</h2>
+<h3>1. Cloud Scheduled Tasks</h3>
+<h4>1.1 What a Scheduled Task Is</h4>
+<p>A scheduled task is a saved prompt that runs in the cloud for repeating work.</p>
+<p>There are three things:</p>
+<ul>
+<li>A prompt</li>
+<li>The respository (work on)</li>
+<li>Any connectors it needs</li>
+<li>A Trigger(s)</li>
+</ul>
+<p>There are some kinds of triggers:</p>
+<ul>
+<li>A cron schedule, like every morning at 9 am</li>
+<li>An HTTP POST to its API endpoint</li>
+<li>A GitHub event like a new pull request.</li>
+<li>OR a Sentry tickets to figure out what&#x27;s most urgent.</li>
+</ul>
+<p>&gt; A prompt + repo + connectors + trigger</p>
+<h4>1.2 How to Create a Scheduled Task</h4>
+<p><code>claude.ai/code/routines</code> with:</p>
+<ul>
+<li>Name</li>
+<li>What: instruction describing: what Claude should do (pick a respository)</li>
+<li>When: a trigger</li>
+</ul>
+<p>OR</p>
+<p><code>Terminal</code></p>
+<p><code>/schedule daily dependency audit at 9am</code></p>
+<h4>1.3 Limits</h4>
+<ul>
+<li>Cloud scheduled tasks are research preview: Behavior and limits will keep moving -&gt; change/update all time.</li>
+<li>A recurring schedule runs at most hourly: do not use for more frequent tasks.</li>
+<li>Run start from a fresh clone of your default branch and push to a <code>claude/</code> branch, unless your prompt namees another branch.</li>
+</ul>
+<h4>1.4 Example: A PR-Triggered Task</h4>
+<pre>### Step by step
+
+1. **Laura opens a PR**
+   Laura creates the branch `fix/readme-name` and changes `README.md`:
+   `Project Alpha` → `Project Beta`
+   Laura opens PR #7: merge `fix/readme-name` into `main`.
+
+2. **The task starts automatically**
+   GitHub reports a new PR, so Claude starts running.
+
+3. **Claude gets the code**
+   Because a PR triggered the run, Claude copies the latest commit of `fix/readme-name`, not `main`.
+   This way it sees exactly what Laura changed.
+
+4. **Claude does the work**
+   It reads the change and finds a typo: `Projetc Beta` → fixes it to `Project Beta`.
+
+5. **Claude pushes the result**
+   The prompt does not name a branch, so Claude pushes to a new branch: `claude/fix-typo-readme`.
+   Laura&#x27;s branch is not changed. `main` is not changed.
+
+6. **Humans review**
+   If the fix looks good, merge it. If not, ignore it.
+
+### Pushing directly to the PR branch
+
+Add this to the prompt:
+
+&gt; &quot;...and push the fix to the pull request&#x27;s branch.&quot;
+
+Then step 5 pushes straight to `fix/readme-name`.</pre>
+<h3>2. Headless Mode</h3>
+<h4>2.1 When to Use Headless Mode</h4>
+<p>The docs call non-interactive mode <code>Headless mode</code>. Use it when you want to use</p>
+<p>your own environment or wrap logic around a Claude run.</p>
+<p>core: <code>-p</code></p>
+<p>example:</p>
+<p><code>claude -p &quot;summarize the changes in this diff&quot;</code></p>
+<p>Notice: <code>-p</code> will load same context and an interactive session would, hooks, skills, plugins, MCP servers and also CLAUDE.md. To skip add <code>--bare</code></p>
+<h4>2.2 Getting Structured Output</h4>
+<p><code>structured_output</code></p>
+<p><code>pipe</code> - output step 1 is input step 2</p>
+<pre>claude -p &quot;Extract the exported function names from src/core/style.js&quot; \
+  --output-format json \
+  --json-schema &#x27;{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;functions&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;string&quot;}}}}&#x27; \
+  | jq &#x27;.structured_output.functions&#x27;</pre>
+<h4>2.2.1 Line by Line</h4>
+<ul>
+<li><code>claude -p &quot;...&quot;</code>: run Claude headless with this prompt.</li>
+<li><code>--output-format json</code>: return the result as JSON.</li>
+<li><code>--json-schema &#x27;...&#x27;</code>: the required shape: an object with a <code>functions</code> field that is an array of strings.</li>
+<li><code>| jq &#x27;.structured_output.functions&#x27;</code>: pull out just the array.</li>
+</ul>
+<h4>2.2.2 JSON Returned by Claude (Shortened)</h4>
+<pre>{
+  &quot;result&quot;: &quot;...&quot;,
+  &quot;session_id&quot;: &quot;abc123&quot;,
+  &quot;structured_output&quot;: {
+    &quot;functions&quot;: [&quot;applyTheme&quot;, &quot;getColor&quot;, &quot;resetStyles&quot;]
+  }
+}</pre>
+<h4>2.2.3 Output After <code>jq</code></h4>
+<pre>[&quot;applyTheme&quot;, &quot;getColor&quot;, &quot;resetStyles&quot;]</pre>
+<p>A clean array you can hand to a database or another script.</p>
+<h4>2.3 Multi-Step Automation with Sessions</h4>
+<p>For work with several steps, don&#x27;t cram everything into one command.</p>
+<p>Save the <strong>session ID</strong> from the JSON output and resume the session later.</p>
+<pre>claude --resume &quot;$(jq -r .session_id /tmp/plan.json)&quot;</pre>
+<h4>2.3.1 Line by Line</h4>
+<ul>
+<li><code>jq -r .session_id /tmp/plan.json</code>: read the saved JSON file and get the session ID. <code>-r</code> (raw) removes the quotes.</li>
+<li><code>$(...)</code>: run the command inside and insert its result here.</li>
+<li><code>claude --resume abc123</code>: reopen that exact session with full context.</li>
+</ul>
+<h4>2.3.2 Example Flow</h4>
+<pre># Step 1: make a plan and save the JSON
+claude -p &quot;Plan how to add dark mode&quot; --output-format json &gt; /tmp/plan.json
+
+# Step 2 (later): resume the session and carry out the plan
+claude --resume &quot;$(jq -r .session_id /tmp/plan.json)&quot;</pre>
+<p>One script starts the work. Another script resumes it later with full context.</p>
+<p>Useful when the first pass makes a plan and the second pass carries it out.</p>
+<h3>3. Consistent Runs for CI and the Agent SDK</h3>
+<h4>3.1 Abbreviations</h4>
+<ul>
+<li><strong>CI</strong> (Continuous Integration): a system that automatically runs tests and builds every time new code is pushed. Example: GitHub Actions.</li>
+<li><strong>CLI</strong> (Command Line Interface): a program you use by typing commands in the terminal.</li>
+<li><strong>SDK</strong> (Software Development Kit): a library that lets your own code use a tool.</li>
+<li><strong>JSON</strong> (JavaScript Object Notation): a data format like <code>{ &quot;key&quot;: &quot;value&quot; }</code>.</li>
+<li><strong>API key</strong> (Application Programming Interface key): a secret password that lets a program use a service.</li>
+<li><strong>MCP</strong> (Model Context Protocol): a way to plug extra tools into Claude.</li>
+<li><strong>PR</strong> (Pull Request): a request to merge code from one branch into another.</li>
+</ul>
+<h4>3.2 <code>--bare</code> for Consistent CI Runs</h4>
+<h4>3.2.1 The Problem</h4>
+<p>Normally Claude Code automatically loads everything it finds on the machine:</p>
+<ul>
+<li>your personal <code>~/.claude/CLAUDE.md</code></li>
+<li>your hooks and skills</li>
+<li>your plugins and MCP servers</li>
+</ul>
+<p>Your laptop has these. The CI machine doesn&#x27;t, or has different ones.</p>
+<p>So <strong>the same command can behave differently on each machine</strong>.</p>
+<p>In CI that&#x27;s bad: when something fails, you can&#x27;t tell if it&#x27;s the code or the machine setup.</p>
+<h4>3.2.2 The Fix</h4>
+<p><code>--bare</code> skips all auto-loading. Claude starts with only 3 tools:</p>
+<ul>
+<li>Bash</li>
+<li>read files</li>
+<li>edit files</li>
+</ul>
+<p>Anything else, you add <strong>on purpose</strong> with flags like <code>--settings</code> or <code>--mcp-config</code>.</p>
+<p>Result: every machine starts from the <strong>exact same setup</strong>, and startup is faster.</p>
+<h4>3.2.3 Important</h4>
+<p>Bare mode does NOT use your subscription login. Set an API key first:</p>
+<pre>export ANTHROPIC_API_KEY=sk-ant-...</pre>
+<h4>3.2.4 Example: Inside a CI Job</h4>
+<pre>export ANTHROPIC_API_KEY=$CLAUDE_KEY_FROM_CI_SECRETS
+
+claude --bare -p &quot;Run the tests and list any failures&quot; \
+  --settings ./ci/claude-settings.json \
+  --output-format json \
+  --json-schema &#x27;{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;pass&quot;:{&quot;type&quot;:&quot;boolean&quot;},&quot;failures&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;string&quot;}}}}&#x27; \
+  | jq &#x27;.structured_output&#x27;</pre>
+<p>Line by line:</p>
+<ul>
+<li><code>export ANTHROPIC_API_KEY=...</code>: log in with an API key (read from CI secrets, never written in code).</li>
+<li><code>--bare</code>: start clean, load nothing automatically.</li>
+<li><code>-p &quot;...&quot;</code>: run headless with this task.</li>
+<li><code>--settings ./ci/claude-settings.json</code>: add only the settings you chose, stored in the repo.</li>
+<li><code>--output-format json</code> + <code>--json-schema</code>: answer must have <code>pass</code> (true/false) and a <code>failures</code> list.</li>
+<li><code>| jq &#x27;.structured_output&#x27;</code>: pull out just that answer.</li>
+</ul>
+<p>Output:</p>
+<pre>{ &quot;pass&quot;: false, &quot;failures&quot;: [&quot;login.test.js: wrong password not rejected&quot;] }</pre>
+<p>The CI pipeline reads <code>&quot;pass&quot;: false</code> and blocks the merge.</p>
+<h4>3.2.5 Analogy</h4>
+<p>An exam room: every student enters with empty hands and gets the same allowed tools.</p>
+<p>Nobody brings personal notes, so results are fair and comparable.</p>
+<h4>3.3 Agent SDK: Claude Code Inside Your Own App</h4>
+<h4>3.3.1 What It Is</h4>
+<p>A library for <strong>TypeScript</strong> or <strong>Python</strong> that puts Claude Code inside your own program.</p>
+<p>Same engine as the CLI, but your code calls it instead of you typing.</p>
+<h4>3.3.2 Main Parts</h4>
+<ul>
+<li><code>query(...)</code>: send Claude a task.</li>
+<li><code>allowedTools</code>: limit what Claude can do.</li>
+<li>system prompt: give Claude a role and rules.</li>
+<li>permission mode: how much Claude can do without asking.</li>
+</ul>
+<p>Claude <strong>streams</strong> messages back (sends them one by one as it works). Your app handles each one.</p>
+<h4>3.3.3 Example: Python</h4>
+<pre>from claude_agent_sdk import query, ClaudeAgentOptions
+
+async for message in query(
+    prompt=&quot;Find and fix the bug in auth.py&quot;,
+    options=ClaudeAgentOptions(
+        allowed_tools=[&quot;Read&quot;, &quot;Edit&quot;],
+        system_prompt=&quot;You are a careful code reviewer.&quot;,
+        permission_mode=&quot;acceptEdits&quot;,
+    ),
+):
+    print(message)</pre>
+<p>Line by line:</p>
+<ul>
+<li><code>query(prompt=...)</code>: the task.</li>
+<li><code>allowed_tools=[&quot;Read&quot;, &quot;Edit&quot;]</code>: Claude can read and edit files, but can NOT run terminal commands.</li>
+<li><code>system_prompt</code>: Claude&#x27;s role.</li>
+<li><code>permission_mode=&quot;acceptEdits&quot;</code>: edits happen without asking.</li>
+<li><code>async for message</code>: handle each message as it arrives (show it in your UI, save it to a database, etc.).</li>
+</ul>
+<h4>3.3.4 Real Use Case</h4>
+<p>You build a web app with a button: &quot;Fix this bug for me.&quot;</p>
+<p>When a user clicks it, your backend calls the SDK, and Claude does the work behind the scenes.</p>
+<h4>3.3.5 Analogy</h4>
+<p>CLI = hiring a worker who comes to your house.</p>
+<p>SDK = installing the worker&#x27;s engine inside your own machine, so your machine controls it.</p>
+<h3>4. Which One Should I Use?</h3>
+<p>Think of it as a ladder, from easiest to most control:</p>
+<table><tr><th>Option</th><th>Who runs the machine</th><th>How much control</th><th>Effort</th></tr><tr><td>Cloud scheduled task</td><td>Anthropic</td><td>Low</td><td>Easiest</td></tr><tr><td>Headless mode (<code>-p</code>)</td><td>You</td><td>Medium</td><td>Easy</td></tr><tr><td><code>--bare</code></td><td>You (CI)</td><td>High</td><td>Medium</td></tr><tr><td>Agent SDK</td><td>You (your app)</td><td>Highest</td><td>Hardest</td></tr></table>
+<p>Ask these questions in order:</p>
+<ul>
+<li><strong>Is it repeat work that doesn&#x27;t need my own system?</strong></li>
+</ul>
+<p>→ Cloud scheduled task (runs on Anthropic&#x27;s servers, nothing to host)</p>
+<ul>
+<li><strong>Does it need to be part of my script or pipeline, passing data along?</strong></li>
+</ul>
+<p>→ Headless mode (<code>-p</code>)</p>
+<ul>
+<li><strong>Is it in CI, and must it behave the same on every machine?</strong></li>
+</ul>
+<p>→ <code>--bare</code> (plus <code>-p</code>)</p>
+<ul>
+<li><strong>Does it need to live inside my own product?</strong></li>
+</ul>
+<p>→ Agent SDK</p>
+<h4>4.1 Quick Examples</h4>
+<table><tr><th>Task</th><th>Best choice</th></tr><tr><td>Every morning, summarize new PRs</td><td>Cloud scheduled task</td></tr><tr><td>A script that lists exported functions and saves them to a database</td><td>Headless <code>-p</code> + JSON schema</td></tr><tr><td>GitHub Actions reviews every PR the same way</td><td><code>--bare</code> + <code>-p</code></td></tr><tr><td>A &quot;Fix with AI&quot; button in your web app</td><td>Agent SDK</td></tr></table>
+<p><strong>Rule:</strong> start with cloud scheduled tasks. Go down the ladder only when the job needs more control.</p>
+<h3>5. Remember</h3>
+<ul>
+<li>CI needs <strong>sameness</strong>: use <code>--bare</code> and an API key.</li>
+<li>Your own product: use the <strong>Agent SDK</strong>.</li>
+<li>Pick the <strong>simplest option that still does the job</strong>. Each step down costs more setup and maintenance.</li>
+</ul></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

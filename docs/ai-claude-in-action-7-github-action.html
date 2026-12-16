@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Actions and Code Review</title><style>*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Georgia,serif;font-size:21px;line-height:1.8;margin:0;padding:24px 0 60px}
+main{width:96%;max-width:1600px;margin:0 auto}h1{font-size:1.7em;line-height:1.3}h2{font-size:1.3em;margin-top:36px}h3{font-size:1.1em}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:18px 24px;margin:18px 0}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:16px;overflow-x:auto;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,monospace;color:#ffd479}a{color:#7cc4ff}table{border-collapse:collapse;margin:14px 0}th,td{border:1px solid #333;padding:8px 14px;text-align:left}
+.method{color:#ffb84d;font-weight:bold}.kw{color:#9be29b}.top{font-size:.85em}
+.toolbar{position:sticky;top:0;background:#000;padding:10px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center;z-index:5}
+button{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-size:18px;padding:4px 14px;cursor:pointer}
+details{background:#111;border:1px solid #333;border-radius:10px;padding:14px 22px;margin:16px 0}
+summary{cursor:pointer;font-size:1.25em;font-weight:bold}li{margin:6px 0}.tag{color:#ffb84d;font-size:.85em}</style></head><body><main id="top">
+<div class="toolbar"><a href="index.html">← Index</a><span style="flex:1"></span><button onclick="setFs(-1)">A−</button><button onclick="setFs(1)">A+</button></div>
+<h1>GitHub Actions and Code Review</h1><p>File gốc trong repo: <code>_3.AI/claude-in-action/claude_in_action_7_github_action.md</code></p>
+<div class="card"><h2>GitHub Actions and Code Review</h2>
+<h3>1. Code Review with the Claude GitHub App</h3>
+<p>The Claude GitHub app reviews pull requests.</p>
+<p>&gt; Organization enables from Claude Code admin settings - allow code review at the setup</p>
+<p>&gt; Decid:</p>
+<p>&gt;</p>
+<p>&gt; - repo</p>
+<p>&gt; - when</p>
+<h4>1.1 When a Review Runs</h4>
+<p>After the app is installed and linked, contributors can choose:</p>
+<ul>
+<li>Once when a PR opens</li>
+<li>One every push to the PR</li>
+<li>Only when someone comments @claude review.</li>
+</ul>
+<p>-&gt; Clear explanation + suggested fix.</p>
+<p>it deduplicates and ranks the findings -&gt; We have a handful of real issues worth your attention.</p>
+<h4>1.2 What Code Review Does and Does Not Do</h4>
+<ul>
+<li>never approves or blocks the PR -&gt; flag &gt; You decide</li>
+<li>No pushing fixes, posts findings only</li>
+<li>Available on Team and Enterprise plans.</li>
+</ul>
+<p>Your turn: Fix the code and push.</p>
+<h3>2. The Do-It-Yourself Path: GitHub Actions</h3>
+<h4>2.1 Workflow 1: Review When Someone Mentions <code>@claude</code></h4>
+<pre># File: .github/workflows/claude.yaml
+name: Claude Code # Workflow name shown in the Actions tab
+
+on: # Events that start this workflow
+  issue_comment: # A comment on an issue or on a PR conversation
+    types: [created] # Only new comments, not edited or deleted ones
+  pull_request_review_comment: # A comment on a specific line of code in a PR
+    types: [created]
+
+jobs:
+  claude: # Job name
+    if: contains(github.event.comment.body, &#x27;@claude&#x27;) # Run only if the comment contains &quot;@claude&quot;
+    runs-on: ubuntu-latest # GitHub lends a fresh Linux machine
+
+    permissions: # What this job is allowed to do
+      contents: write # Push commits
+      pull-requests: write # Comment on PRs
+      issues: write # Comment on issues
+      id-token: write # Sign in as the Claude GitHub app
+      actions: read # Read results of other workflow runs
+
+    steps: # Steps run in order
+      - uses: actions/checkout@v6 # Step 1: download the repo code
+        with:
+          fetch-depth: 1 # Only the latest commit, which is faster
+
+      - uses: anthropics/claude-code-action@v1 # Step 2: run Claude
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }} # Key read from the repo secrets
+          claude_args: &quot;--max-turns 5 --model claude-sonnet-5&quot; # Max 5 steps, use the Sonnet model
+          # No &quot;prompt&quot; here, so Claude waits until someone writes &quot;@claude&quot;</pre>
+<h4>2.2 Workflow 2: Generate a Daily Report</h4>
+<pre># File: .github/workflows/daily-report.yaml
+name: Daily report # Workflow name shown in the Actions tab
+
+on:
+  schedule: # Run on a timer
+    - cron: &quot;0 9 * * *&quot; # minute=0 hour=9 every day → 9:00 UTC (4:00 AM Toronto in winter)
+  workflow_dispatch: # Adds a &quot;Run workflow&quot; button to start it by hand
+
+jobs:
+  report:
+    runs-on: ubuntu-latest # Fresh Linux machine
+
+    permissions: # Read only, cannot change anything
+      contents: read # Read code and commits
+      issues: read # Read issues
+      id-token: write # Sign in as the Claude GitHub app
+
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+
+          # Has a &quot;prompt&quot;, so Claude runs right away without waiting for &quot;@claude&quot;
+          prompt: &quot;Generate a summary of yesterday&#x27;s commits and open issues&quot;
+
+          # &quot;|&quot; lets you write the value on several lines
+          # Claude may only list commits and list issues, nothing else
+          # Do NOT put &quot;#&quot; comments inside this block
+          claude_args: |
+            --allowedTools &quot;mcp__github__list_commits,mcp__github__list_issues&quot;
+
+# Note: this run does NOT post a comment. Read the report in the run log:
+# Actions tab → click this run.</pre></div><p class="top"><a href="#top">↑ Về đầu trang</a></p>
+</main><script>let fs=21;function setFs(d){fs=Math.min(30,Math.max(15,fs+d));document.body.style.fontSize=fs+'px'}</script></body></html>

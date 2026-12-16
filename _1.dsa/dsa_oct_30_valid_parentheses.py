@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-oct-30-valid-parentheses.html
 """
 {
 openThese = ["(", "{", "["]

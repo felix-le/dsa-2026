@@ -1,3 +1,4 @@
+# Lesson page: https://felix-le.github.io/dsa-2026/dsa-dsa-nov-04-linked-list.html
 class ListNode:
   def __init__(self, val=0, next=None):
     self.val = val

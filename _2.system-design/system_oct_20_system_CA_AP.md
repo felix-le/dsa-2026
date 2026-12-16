@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/sd-system-oct-20-system-ca-ap.html
+
 Availability vs consistency, CAP theorem
 
 In a distributed system, you can only support two of three guarantees: Availability, consistency, and partition tolerance.

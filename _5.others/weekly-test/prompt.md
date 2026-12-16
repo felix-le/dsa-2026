@@ -1,3 +1,5 @@
+Lesson page: https://felix-le.github.io/dsa-2026/others-prompt.html
+
 When I send this prompt, follow this process exactly:
 
 1. You give the LeetCode problem link.
