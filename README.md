@@ -32,7 +32,7 @@ Index: https://felix-le.github.io/dsa-2026/
 
 </details>
 
-<details><summary><strong>DSA</strong> (20)</summary>
+<details><summary><strong>DSA</strong> (21)</summary>
 
 - [#1 Two Sum](https://felix-le.github.io/dsa-2026/dsa-dsa-oct-19-two-sum-2026-copy.html)
 - [#9 Palindrome Number](https://felix-le.github.io/dsa-2026/dsa-dsa-oct-20-palindrome.html)
@@ -50,6 +50,7 @@ Index: https://felix-le.github.io/dsa-2026/
 - [#88 Merge Sorted Array](https://felix-le.github.io/dsa-2026/dsa-dsa-dec-9-merged-sorted-arrays.html)
 - [#94 Binary Tree Inorder Traversal](https://felix-le.github.io/dsa-2026/dsa-dsa-dec-13-binary-tree-inorder.html)
 - [#101 Symmetric Tree](https://felix-le.github.io/dsa-2026/dsa-dsa-dec-15-issymmetric.html)
+- [#104 Maximum Depth of Binary Tree](https://felix-le.github.io/dsa-2026/dsa-dsa-dec-17.html)
 - [Binary Tree Basics — Inorder Traversal Guide](https://felix-le.github.io/dsa-2026/dsa-binary-tree.html)
 - [Count Occurrences of a Substring (Practice)](https://felix-le.github.io/dsa-2026/dsa-dsa-nov-09-practice.html)
 - [Count Occurrences of a Substring (Practice 2)](https://felix-le.github.io/dsa-2026/dsa-dsa-nov-09-practice2.html)
